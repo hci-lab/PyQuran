@@ -85,7 +85,7 @@ def parse_sura(n, alphabets=['ل', 'ب']):
     a = len(sura)
     m = len(alphabets)
     # building ndarray with appropriate dimensions
-    A = numpy.zeros((a,m), dtype=numpy.int)
+    A = numpy.zeros((a,m), dtype=int)
 
 
     # Filling ndarray with alphabets[] occurrences
@@ -133,10 +133,10 @@ def get_frequency(sentence):
 
 
 def generate_frequency_dictionary(suraNumber=None):
-    """computes the frequency dictionary; wher key is a unique word and values is the its occurrence.
+    """Count each word in a sura or in the whole Quran.
 
     Args:
-        suraNumber (int): it's optional
+        suraNumber (int): chapter number from 1 to 114. Omit to count all chapters.
 
     Returns:
         dict: key is word, str; value is its occurrences, int.
@@ -147,39 +147,28 @@ def generate_frequency_dictionary(suraNumber=None):
     >>> {'أعوذ': 1, 'إله': 1, 'الجنة': 1, 'الخناس': 1, 'الذى': 1, 'الناس': 4, 'الوسواس': 1, 'برب': 1, 'شر': 1, 'صدور': 1, 'فى': 1, 'قل': 1, 'ملك': 1, 'من': 2, 'والناس': 1, 'يوسوس': 1}
     ```
     """
-    if type(suraNumber) != int and suraNumber != None :
-        raise TypeError('suraNumber should be integer')
-    if suraNumber <=0 or suraNumber > arabic.swar_num:
-        raise ValueError('suraNumber should be in range [1-114]')
-
-    frequency = {}
-    #get all Quran if suraNumber is None
-    if suraNumber == None:
-        #get all Quran as one sentence
-        Quran = ' '.join([' '.join(quran.get_sura(i)) for i in range(1,115)])
-        #get all Quran frequency
-        frequency=get_frequency(Quran)
-    #get frequency of suraNumber
+    if suraNumber is None:
+        sura_numbers = range(1, arabic.swar_num + 1)
     else:
-        #get sura from QuranCorpus
-        sura = quran.get_sura(sura_number=suraNumber)
-        ayat = ' '.join(sura)
-        #get frequency of sura
-        frequency = get_frequency(ayat)
+        if type(suraNumber) is not int:
+            raise TypeError('suraNumber should be integer')
+        if not 1 <= suraNumber <= arabic.swar_num:
+            raise ValueError('suraNumber should be in range [1-114]')
+        sura_numbers = (suraNumber,)
 
-    return frequency
+    verses = (verse for number in sura_numbers for verse in quran.get_sura(number))
+    return get_frequency(' '.join(verses))
 
 
-def check_sura_with_frequency(sura_num,freq_dec):
-    """this function check if frequency dictionary of specific sura is
-    compatible with original sura in shapes count
+def check_sura_with_frequency(sura_num, freq_dec):
+    """Check whether the dictionary contains every word in the sura with its true count.
 
     Args:
-        suraNumber (int): sura number
+        sura_num (int): sura number from 1 to 114.
+        freq_dec (dict): word counts to check.
 
     Returns:
-        Boolean: True :- if compatible
-                 Flase :- if not
+        bool: True if the words and their counts match the sura.
     Example:
     ```python
     frequency_dic = q.generate_frequency_dictionary(114)
@@ -191,18 +180,7 @@ def check_sura_with_frequency(sura_num,freq_dec):
         raise TypeError('sura_num should be integer')
     if type(freq_dec) != dict:
         raise TypeError('freq_dec should be dictionary')
-    if sura_num <=0:
-        raise ValueError('sura_num should be in range [1-114]')
-
-    #get number of chars in frequency dec
-    num_of_chars_in_dec = sum([len(word)*count for word,count in freq_dec.items()])
-    #get number of chars in  original sura
-    num_of_chars_in_sura = sum([len(aya.replace(' ',''))  for aya in quran.get_sura(sura_num)])
-    # print(num_of_chars_in_dec ,"    ", num_of_chars_in_sura)
-    if num_of_chars_in_dec == num_of_chars_in_sura:
-        return True
-    else:
-        return False
+    return freq_dec == generate_frequency_dictionary(sura_num)
 
 
 
@@ -455,7 +433,7 @@ def count_rasm(text, system=None):
         p = len(alphabet) - len(list(set(chain(*system)))) + len(system)
         alphabetMap = shape(system)
     n=len(text)
-    A=numpy.zeros((n, p), dtype=numpy.int)
+    A=numpy.zeros((n, p), dtype=int)
     i=0
     j=0
     charCount =[]
@@ -489,26 +467,10 @@ def get_verse_count(surah):
 
 
 def count_token(text):
-    """
-         count_token get a text (surah or ayah) and count the
-         number of tokens that it has.
-
-         What it does: count the number of tokens in text
-
-         Args:
-             param1 (str or [str]): a string or list of strings
-
-         Returns:
-            int: the number of tokens
-    """
-    count=0
+    """Count whitespace-separated words in one verse or a list of verses."""
     if isinstance(text, list):
-        for ayah in text:
-            count=count+ayah.count(' ')+1
-    else:
-           count=text.count(' ')+1
-
-    return count
+        return sum(len(verse.split()) for verse in text)
+    return len(text.split())
 
 
 
@@ -660,21 +622,17 @@ def get_token(tokenNum,verseNum,chapterNum,with_tashkeel=False):
     if type(verseNum) != int:
         raise TypeError('verseNum  should be integer')
 
-    if chapterNum < 0 or chapterNum > arabic.swar_num:
+    if not 1 <= chapterNum <= arabic.swar_num:
         raise ValueError('chapterNum should be integer number in range [1-114]')
     if tokenNum <= 0:
         raise ValueError('tokenNum should be positive integer numbers and > 0')
-    if(verseNum<0):
-        raise ValueError('chapterNum should be positive integer ')
+    if verseNum < 0:
+        raise ValueError('verseNum must be a positive integer')
 
-    try:
-        tokens = quran.get_sura(chapterNum,with_tashkeel)[verseNum-1].split()
-        if tokenNum > len(tokens):
-            return ""
-        else:
-            return tokens[tokenNum-1]
-    except:
+    tokens = quran.get_verse(chapterNum, verseNum, with_tashkeel).split()
+    if tokenNum > len(tokens):
         return ""
+    return tokens[tokenNum - 1]
 
 
 

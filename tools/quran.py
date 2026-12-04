@@ -21,7 +21,11 @@ corpus_path = os.path.join(current_path, corpus_xml_relative_path)
 quran_tree = ElementTree.parse(corpus_path)
 
 
-
+def _validate_sura_number(sura_number):
+    message = "Sura number must be an integer between 1 and 114, inclusive."
+    error.is_int(sura_number, message)
+    if not 1 <= sura_number <= ar.swar_num:
+        raise ValueError(message)
 
 
 def get_sura(sura_number, with_tashkeel=False, basmalah=False):
@@ -47,8 +51,7 @@ def get_sura(sura_number, with_tashkeel=False, basmalah=False):
     ```
     """
     
-    message = "Sura number must be an integer between 1 to 114, inclusive."
-    error.is_int(sura_number, message)
+    _validate_sura_number(sura_number)
 
     message = "The second parameter must be bool, it an optional False by default"
     error.is_bool(with_tashkeel, message)
@@ -89,18 +92,11 @@ def fetch_aya(sura_number, aya_number):
 
     """
 
-    message = "Sura number must be an integer between 1 to 114, inclusive."
-    error.is_int(sura_number, message)
-
-    message = "Aya number is a positive integer."
-    error.is_int(sura_number, message)
-
-
-    aya_number -= 1
+    error.is_int(aya_number, "Aya number must be a positive integer.")
     sura = get_sura(sura_number)
-    if aya_number > len(sura) - 1:
-        raise ValueError('Aya number most not exceed the number of ayat in sura.')
-    return sura[aya_number]
+    if not 1 <= aya_number <= len(sura):
+        raise ValueError("Aya number must be between 1 and the number of ayat in the sura.")
+    return sura[aya_number - 1]
 
 
 
@@ -157,6 +153,7 @@ def get_sura_name(sura_number=None):
         suraName = [(suras_list[i].attrib['name']) for i in range(0,114)]
     else:
         # get suraName
+        _validate_sura_number(sura_number)
         suraName = suras_list[sura_number-1].attrib['name']
     # return suraName
     return  suraName
@@ -184,9 +181,9 @@ def get_verse(sura_number, verse_number, with_tashkeel=False):
         >>> 'الحمد لله رب العلمين'
         ```
     """
-    if(sura_number > ar.swar_num or verse_number<=0):
+    if type(verse_number) is not int or verse_number <= 0:
         return ""
     try:
         return get_sura(sura_number,with_tashkeel)[verse_number-1]
-    except:
+    except (ValueError, IndexError):
         return ""

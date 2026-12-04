@@ -299,6 +299,10 @@ class Testing_pyquran(unittest.TestCase):
         # count ayah's tokens
         self.assertEqual(pyquran.count_token(quran.get_sura(112)[0]), 4)
 
+    def test_count_token_ignores_empty_fields(self):
+        self.assertEqual(pyquran.count_token("  لا ريب   فيه  "), 3)
+        self.assertEqual(pyquran.count_token(["", "لا ريب", "  فيه"]), 3)
+
 
 if __name__ == '__main__':
     unittest.main()
