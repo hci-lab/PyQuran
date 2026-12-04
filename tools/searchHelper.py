@@ -82,6 +82,14 @@ def _bounded_word_query(query, suffix_length):
     return re.compile(f'(?:{body})' + suffix_guard, query.flags)
 
 
+def _phrase_source_spans(verse):
+    """Map each searchable character to its original word or whitespace character."""
+    spans = []
+    for part in re.finditer(r'\S+|\s', verse):
+        spans.extend([part.span()] * len(strip_tashkeel(part.group())))
+    return spans
+
+
 def hellper_search_function(verse,sequance,verseNum,chapterNum,mode3):
     location = (verseNum, chapterNum) if chapterNum else ()
     if not sequance:
@@ -114,21 +122,26 @@ def hellper_search_function(verse,sequance,verseNum,chapterNum,mode3):
             results.append((token, position) + location)
         return results
 
+    original_verse = verse
     if mode3:
-        tokens = verse.split()
-        verse = ' '.join(strip_tashkeel(token) for token in tokens)
+        verse = strip_tashkeel(verse)
     tashkeel_ = "|".join([fatha,fathatan,damma,dammatan
                           ,kasra,kasratan,shadda,sukun])
     pattern = r"((\w|["+tashkeel_+"]*)*"+str(sequance)+"(\w|["+tashkeel_+"]*)*)"
     
     # Phrase matches have position zero. In mode 3 return the original spelling.
     results = []
+    source_spans = None
     for match in re.finditer(pattern, verse):
         phrase = match.group()
         if mode3:
-            start = verse.count(' ', 0, match.start())
-            end = verse.count(' ', 0, match.end()) + 1
-            phrase = ' '.join(tokens[start:end])
+            if not phrase:
+                continue  # A zero-width match has no source words to return.
+            if source_spans is None:
+                source_spans = _phrase_source_spans(original_verse)
+            start = source_spans[match.start()][0]
+            end = source_spans[match.end() - 1][1]
+            phrase = original_verse[start:end]
         results.append((phrase, 0) + location)
     return results
 
