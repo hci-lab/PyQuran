@@ -69,25 +69,17 @@ def hellper_get_sequance_positions(verse,sequance):
 
 
 
-# Escapes, character classes and inline comments may contain literal anchor characters.
-_REGEX_PARTS = re.compile(r"""
-    \\[\s\S]
-    | \[ \^? \]? (?: \\[\s\S] | [^]\\] )* \]
-    | \(\?\# (?: \\[\s\S] | [^)\\] )* \)
-    | [\^$]
-""", re.VERBOSE)
-
-
 @lru_cache(maxsize=128)
-def _word_query(pattern, at_start, at_end):
-    """Disable verse anchors that cannot match at this word's position."""
-    def anchor(match):
-        part = match.group()
-        if (part == '^' and not at_start) or (part == '$' and not at_end):
-            return '(?!)'  # An assertion that always fails, including inside alternatives.
-        return part
-
-    return re.compile(_REGEX_PARTS.sub(anchor, pattern))
+def _bounded_word_query(query, suffix_length):
+    """Let the regex backtrack until it leaves the entire verse suffix unconsumed."""
+    # Global inline flags must precede a noncapturing group. The compiled query
+    # already carries those flags, so skip any leading flag declarations and comments.
+    prefix = re.match(r'(?:\(\?[aiLmsux]+\)|\(\?#(?:\\.|[^)\\])*\))*', query.pattern)
+    body = query.pattern[prefix.end():]
+    if query.flags & re.VERBOSE:
+        body += '\n'  # Terminate a trailing regex comment before closing the group.
+    suffix_guard = r'(?=(?s:.{%d}))' % suffix_length
+    return re.compile(f'(?:{body})' + suffix_guard, query.flags)
 
 
 def hellper_search_function(verse,sequance,verseNum,chapterNum,mode3):
@@ -97,17 +89,29 @@ def hellper_search_function(verse,sequance,verseNum,chapterNum,mode3):
 
     if len(sequance.split()) == 1:
         query = re.compile(sequance)
-        check_anchors = '^' in sequance or '$' in sequance
-        # Python's $ also accepts the position just before a single final newline.
-        verse_end = len(verse) - int(verse.endswith('\n'))
+        text = strip_tashkeel(verse) if mode3 else verse
+        removed_marks = 0
+        match = None
         results = []
         for position, word in enumerate(re.finditer(r'\S+', verse), start=1):
             token = word.group()
-            if check_anchors:
-                query = _word_query(sequance, word.start() == 0, word.end() == verse_end)
-            searchable = strip_tashkeel(token) if mode3 else token
-            if query.search(searchable):
-                results.append((token, position) + location)
+            start = word.start() - removed_marks
+            if mode3:
+                removed_marks += len(token) - len(strip_tashkeel(token))
+            end = word.end() - removed_marks
+
+            # Search the whole verse so assertions can inspect either side of the word.
+            if match is None or match.start() < start:
+                match = query.search(text, start)
+                if match is None:
+                    break
+            if match.start() > end:
+                continue
+            if match.end() > end:
+                bounded = _bounded_word_query(query, len(text) - end)
+                if not any(bounded.match(text, offset) for offset in range(match.start(), end + 1)):
+                    continue
+            results.append((token, position) + location)
         return results
 
     if mode3:

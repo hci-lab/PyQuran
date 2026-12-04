@@ -209,6 +209,32 @@ class Testing_pyquran(unittest.TestCase):
         result = pyquran.search_sequence([query], verse='مَنْ مَنَّ مَنٌّ', mode=3)
         self.assertEqual(result, {query: [('مَنْ', 1), ('مَنٌّ', 3)]})
 
+    def test_search_lookahead_after_first_word_in_112_1(self):
+        for mode, query, expected in (
+            (1, r'^قُلْ(?=\s)', 'قُلْ'),
+            (2, r'^قل(?=\s)', 'قل'),
+            (3, r'^قل(?=\s)', 'قُلْ'),
+        ):
+            with self.subTest(mode=mode):
+                result = pyquran.search_sequence([query], chapterNum=112, verseNum=1, mode=mode)
+                self.assertEqual(result, {query: [(expected, 1, 1, 112)]})
+
+    def test_search_lookbehind_before_last_word_in_112_1(self):
+        for mode, query, expected in (
+            (1, r'(?<=\s)أَحَدٌ$', 'أَحَدٌ'),
+            (2, r'(?<=\s)أحد$', 'أحد'),
+            (3, r'(?<=\s)أحد$', 'أَحَدٌ'),
+        ):
+            with self.subTest(mode=mode):
+                result = pyquran.search_sequence([query], chapterNum=112, verseNum=1, mode=mode)
+                self.assertEqual(result, {query: [(expected, 4, 1, 112)]})
+
+    def test_search_wildcard_stays_in_word_while_lookahead_sees_separator(self):
+        query = r'(?i)(a)\1.*(?=\s)'
+        across_words = r'^aA.*b$'
+        result = pyquran.search_sequence([query, across_words], verse='aA aa b', mode=2)
+        self.assertEqual(result, {query: [('aA', 1), ('aa', 2)], across_words: []})
+
     def test_search_final_word_and_phrase_before_saktah(self):
         for chapter, verse, position, plain, vocalized in (
             (18, 1, 11, 'له عوجا', 'لَّهُ عِوَجَا'),
