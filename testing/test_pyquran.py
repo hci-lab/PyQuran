@@ -209,6 +209,25 @@ class Testing_pyquran(unittest.TestCase):
         result = pyquran.search_sequence([query], verse='مَنْ مَنَّ مَنٌّ', mode=3)
         self.assertEqual(result, {query: [('مَنْ', 1), ('مَنٌّ', 3)]})
 
+    def test_search_final_word_and_phrase_before_saktah(self):
+        for chapter, verse, position, plain, vocalized in (
+            (18, 1, 11, 'له عوجا', 'لَّهُ عِوَجَا'),
+            (69, 28, 4, 'عنى ماليه', 'عَنِّى مَالِيَهْ'),
+        ):
+            for mode, query, expected in (
+                (1, vocalized, vocalized), (2, plain, plain), (3, plain, vocalized),
+            ):
+                with self.subTest(chapter=chapter, verse=verse, mode=mode):
+                    word_query = query.split()[-1] + '$'
+                    phrase_query = query + '$'
+                    result = pyquran.search_sequence(
+                        [word_query, phrase_query], chapterNum=chapter, verseNum=verse, mode=mode
+                    )
+                    self.assertEqual(result, {
+                        word_query: [(expected.split()[-1], position, verse, chapter)],
+                        phrase_query: [(expected, 0, verse, chapter)],
+                    })
+
     def test_search_anchors_with_wildcards_and_literal_symbols(self):
         queries = ['^.*', '.*$', '[^x]+', r'\^', '[$]']
         result = pyquran.search_sequence(queries, verse='من ^$ من', mode=2)
