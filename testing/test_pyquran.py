@@ -178,6 +178,55 @@ class Testing_pyquran(unittest.TestCase):
         result = pyquran.search_sequence(['من'], verse='من فٔامنا منمن من', mode=2)
         self.assertEqual(result, {'من': [('من', 1), ('فٔامنا', 2), ('منمن', 3), ('من', 4)]})
 
+    def test_search_start_anchor_matches_only_the_verse_start(self):
+        for mode, query, expected_word in (
+            (1, '^قُلْ', 'قُلْ'),
+            (2, '^قل', 'قل'),
+            (3, '^قل', 'قُلْ'),
+        ):
+            with self.subTest(mode=mode):
+                middle = '^اللَّهُ' if mode == 1 else '^الله'
+                result = pyquran.search_sequence(
+                    [query, middle], chapterNum=112, verseNum=1, mode=mode
+                )
+                self.assertEqual(result, {query: [(expected_word, 1, 1, 112)], middle: []})
+
+    def test_search_end_anchor_matches_only_the_verse_end(self):
+        for mode, query, expected_word in (
+            (1, 'أَحَدٌ$', 'أَحَدٌ'),
+            (2, 'أحد$', 'أحد'),
+            (3, 'أحد$', 'أَحَدٌ'),
+        ):
+            with self.subTest(mode=mode):
+                middle = 'اللَّهُ$' if mode == 1 else 'الله$'
+                result = pyquran.search_sequence(
+                    [query, middle], chapterNum=112, verseNum=1, mode=mode
+                )
+                self.assertEqual(result, {query: [(expected_word, 4, 1, 112)], middle: []})
+
+    def test_search_grouped_anchors_with_repeated_words(self):
+        query = '(?:^من|من$)'
+        result = pyquran.search_sequence([query], verse='مَنْ مَنَّ مَنٌّ', mode=3)
+        self.assertEqual(result, {query: [('مَنْ', 1), ('مَنٌّ', 3)]})
+
+    def test_search_anchors_with_wildcards_and_literal_symbols(self):
+        queries = ['^.*', '.*$', '[^x]+', r'\^', '[$]']
+        result = pyquran.search_sequence(queries, verse='من ^$ من', mode=2)
+        self.assertEqual(result, {
+            '^.*': [('من', 1)],
+            '.*$': [('من', 3)],
+            '[^x]+': [('من', 1), ('^$', 2), ('من', 3)],
+            r'\^': [('^$', 2)],
+            '[$]': [('^$', 2)],
+        })
+
+    def test_search_anchors_respect_surrounding_whitespace(self):
+        queries = ['^من', 'من$']
+        self.assertEqual(pyquran.search_sequence(queries, verse=' من ', mode=2),
+                         {'^من': [], 'من$': []})
+        self.assertEqual(pyquran.search_sequence(queries, verse='من\n', mode=2),
+                         {'^من': [('من', 1)], 'من$': [('من', 1)]})
+
     def test_search_with_pattern(self):
         result = pyquran.search_with_pattern(pattern="01101011000101",chapterNum=2)
         real=['ءَامِنُوا كَمَا ءَامَنَ النَّاسُ', 'وَلَتَجِدَنَّهُمْ أَحْرَصَ النَّاسِ', 'بِالْمَعْرُوفِ حَقًّا عَلَى الْمُتَّقِينَ', 'بِالْمَعْرُوفِ حَقًّا عَلَى الْمُحْسِنِينَ', 'لِلتَّقْوَى وَلَا تَنسَوُا الْفَضْلَ']

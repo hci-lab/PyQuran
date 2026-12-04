@@ -2,6 +2,7 @@
 """
 
 from arabic import *
+from functools import lru_cache
 import re
 from pyarabic.araby import strip_tashkeel, strip_tatweel
 import quran
@@ -68,6 +69,27 @@ def hellper_get_sequance_positions(verse,sequance):
 
 
 
+# Escapes, character classes and inline comments may contain literal anchor characters.
+_REGEX_PARTS = re.compile(r"""
+    \\[\s\S]
+    | \[ \^? \]? (?: \\[\s\S] | [^]\\] )* \]
+    | \(\?\# (?: \\[\s\S] | [^)\\] )* \)
+    | [\^$]
+""", re.VERBOSE)
+
+
+@lru_cache(maxsize=128)
+def _word_query(pattern, at_start, at_end):
+    """Disable verse anchors that cannot match at this word's position."""
+    def anchor(match):
+        part = match.group()
+        if (part == '^' and not at_start) or (part == '$' and not at_end):
+            return '(?!)'  # An assertion that always fails, including inside alternatives.
+        return part
+
+    return re.compile(_REGEX_PARTS.sub(anchor, pattern))
+
+
 def hellper_search_function(verse,sequance,verseNum,chapterNum,mode3):
     location = (verseNum, chapterNum) if chapterNum else ()
     if not sequance:
@@ -75,8 +97,14 @@ def hellper_search_function(verse,sequance,verseNum,chapterNum,mode3):
 
     if len(sequance.split()) == 1:
         query = re.compile(sequance)
+        check_anchors = '^' in sequance or '$' in sequance
+        # Python's $ also accepts the position just before a single final newline.
+        verse_end = len(verse) - int(verse.endswith('\n'))
         results = []
-        for position, token in enumerate(verse.split(), start=1):
+        for position, word in enumerate(re.finditer(r'\S+', verse), start=1):
+            token = word.group()
+            if check_anchors:
+                query = _word_query(sequance, word.start() == 0, word.end() == verse_end)
             searchable = strip_tashkeel(token) if mode3 else token
             if query.search(searchable):
                 results.append((token, position) + location)
