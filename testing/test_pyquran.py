@@ -161,6 +161,23 @@ class Testing_pyquran(unittest.TestCase):
         self.assertEqual(result,real)
 
 
+    def test_search_substring_with_combining_hamza_in_72_2(self):
+        for mode, query, expected in (
+            (1, 'من', []),
+            (1, 'مَنّ', [('فََٔامَنَّا', 4, 2, 72)]),
+            (2, 'من', [('فٔامنا', 4, 2, 72)]),
+            (3, 'من', [('فََٔامَنَّا', 4, 2, 72)]),
+        ):
+            with self.subTest(mode=mode, query=query):
+                result = pyquran.search_sequence(
+                    [query], chapterNum=72, verseNum=2, mode=mode
+                )
+                self.assertEqual(result, {query: expected})
+
+    def test_search_substring_reports_each_matching_word_once(self):
+        result = pyquran.search_sequence(['من'], verse='من فٔامنا منمن من', mode=2)
+        self.assertEqual(result, {'من': [('من', 1), ('فٔامنا', 2), ('منمن', 3), ('من', 4)]})
+
     def test_search_with_pattern(self):
         result = pyquran.search_with_pattern(pattern="01101011000101",chapterNum=2)
         real=['ءَامِنُوا كَمَا ءَامَنَ النَّاسُ', 'وَلَتَجِدَنَّهُمْ أَحْرَصَ النَّاسِ', 'بِالْمَعْرُوفِ حَقًّا عَلَى الْمُتَّقِينَ', 'بِالْمَعْرُوفِ حَقًّا عَلَى الْمُحْسِنِينَ', 'لِلتَّقْوَى وَلَا تَنسَوُا الْفَضْلَ']
