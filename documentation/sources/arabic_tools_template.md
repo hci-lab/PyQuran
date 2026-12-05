@@ -1,6 +1,6 @@
 ## Alphabets
-We use [PyArabic](https://pypi.python.org/pypi/PyArabic/0.6.2) constants which
-represents letters, instead of writting Arabic in the code.
+We use [PyArabic](https://pypi.python.org/pypi/PyArabic/0.6.2) constants to represent
+letters instead of writing Arabic in the code.
 
 ```python
 hamza            = u'\u0621'
@@ -47,29 +47,29 @@ alef_wasl        = u'\u0671'
 
 
 ## Alphabetical Systems (Definitions)
-[**Rasm**](https://en.wikipedia.org/wiki/Rasm): is any set of letters which are
-writtern in the same form, namely; they are indistinguishable in wirtting by
-they are distinguished from the context. For example, the letters  ت ث ن ى,
-they can be written with only one rasm ىـ, without dots.
+[**Rasm**](https://en.wikipedia.org/wiki/Rasm) is any set of letters with the
+same written form. Context distinguishes letters that are indistinguishable
+in writing. For example, the letters ت ث ن ى can all be written with a
+single rasm ىـ, without dots.
 
-**Alphabetical System**: is a set of rasm; dynamically constructed by 
-specifying the letters that you will treat them as one rasm. By the way,  the
-default Arabic alphabet is a special case of the **Alphabetical System** where
-each letter is as one rasm.
+An **Alphabetical System** is a set of rasm constructed dynamically by
+specifying which letters to treat as one rasm. The default Arabic alphabet
+is a special case of the **Alphabetical System** in which each letter is
+treated as one rasm.
 
 
-**Predefined systems** are stored in `systems` object.
+**Predefined systems** are stored in the `systems` object.
 
-1. **Default**: each letter is treated as a unique rasm.
-2. **Without Dots**: by removing the dots some letters will be
-    indistinguishable; those letters are treated as one rasm.
-    The following example shows the (Without Dots) system as a list of lists;
-    where the sublist contains the letters which share the same rasm.
-3. **Hamazat**: consider each any letter accompanied by hamaz ء as one rasm.
+1. **Default**: Each letter is treated as a unique rasm.
+2. **Without Dots**: Removing the dots makes some letters indistinguishable.
+    These letters are treated as one rasm. The following example shows the
+    Without Dots system as a list of lists. Each sublist contains letters
+    that share a rasm.
+3. **Hamazat**: Treat any letter accompanied by hamza ء as one rasm.
 
-**NOTE**: You may go further and construct your system by speicying what 
-letters you want to treat as one rasm, then you can do some statistical
-analysis like, count, variance, average, ...
+**Note**: You can construct your own system by specifying which letters
+to treat as one rasm. You can then perform statistical analyses, such as
+calculating counts, variances, and averages.
 
 Example:
 ```python
@@ -92,13 +92,13 @@ Out:
 system = [[alef_hamza_above, alef],
           [beh, teh]]
 ```
-The previous piece of code means "Treat *alef_hamza_above* and *alef*
-as the same one latter, also treat *beh* and *teh* as one letter as well".
+This code treats *alef_hamza_above* and *alef* as one letter. It also
+treats *beh* and *teh* as one letter.
 
-The rest of letters can be dynamically constructed using `check_system()`
+The remaining letters can be constructed dynamically using `check_system()`.
 
-And then, a system can be applied to some text analysis functions like counting,
-filtering, etc.
+The system can then be used with text analysis functions such as counting
+and filtering.
 
 
 

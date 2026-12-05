@@ -1,4 +1,4 @@
-"""searchHelper: contains helper functions for searching.
+"""The searchHelper module contains helper functions for searching.
 """
 
 from .arabic import *
@@ -9,13 +9,13 @@ from . import quran
 
 
 def count_spaces_before_index(string, index):
-    """counts spaces before a char in string.
+    """Count the spaces before a character in a string.
 
-    Args: 
-        param1 (str): string
-        param2 (int): char index inside string
+    Args:
+        param1 (str): The string.
+        param2 (int): The index of the character in the string.
     Returns:
-         int: number of spaces before string[index]
+         int: The number of spaces before string[index].
 
     """
     count = 0
@@ -27,13 +27,13 @@ def count_spaces_before_index(string, index):
 
 
 def get_string_taskeel(string):
-    """get list of tashkeel without letters
+    """Get a list of tashkeel without letters.
 
-    Args: 
-        param1 (str): string
-        param2 (int): char index inside string
+    Args:
+        param1 (str): The string.
+        param2 (int): The index of the character in the string.
     Returns:
-        list[char]: a list of diacritics found in `straing`
+        list[char]: A list of diacritics found in `string`.
 
     """
     x = ''
@@ -129,7 +129,7 @@ def hellper_search_function(verse,sequance,verseNum,chapterNum,mode3):
                           ,kasra,kasratan,shadda,sukun])
     pattern = r"((\w|["+tashkeel_+"]*)*"+str(sequance)+r"(\w|["+tashkeel_+"]*)*)"
     
-    # Phrase matches have position zero. In mode 3 return the original spelling.
+    # Phrase matches have position zero. In mode 3, return the original spelling.
     results = []
     source_spans = None
     for match in re.finditer(pattern, verse):
@@ -149,48 +149,47 @@ def hellper_search_function(verse,sequance,verseNum,chapterNum,mode3):
 def hellper_pre_search_sequance(sequance,verse=None,chapterNum=0,
                                 verseNum=0,with_tashkeel=False,mode3=False):
     """
-        search about sequance in verse or chapter or Quran 
-        and return matched seqance and his position if sequance
-        was token or sub-token ,and 0 if sequance was sentence.
-        
-        -cases:
-          * if found verse as string it will search in verse that entered
-          * if no chapterNum and no verseNum and  no verse it will search
-            in All Quran.
+        Search for a sequence in a verse, a chapter, or the Quran.
+        Return the matched sequence and its position if the sequence is a token
+        or sub-token. For a sentence, return the matched sequence and position 0.
 
-          * if no verseNumber and no verse and found chapterNum it will
-            search in chapter.
+        Cases:
+          * If a verse is supplied as a string, search that verse.
+          * If no chapterNum, verseNum, or verse is supplied, search the entire Quran.
 
-          * if found chapterNum and verseNum and no verse it will search
-            in verse.
+          * If chapterNum is supplied without a verse number or a verse,
+            search that chapter.
 
-          * if only verseNum is supplied, search that verse in every chapter
+          * If chapterNum and verseNum are supplied without a verse, search
+            the specified verse.
+
+          * If only verseNum is supplied, search that verse in every chapter
             that contains it.
           
         Args:
-            verse (str): it's a verse where function search
-            sequances (str): a sequance that you want to match it
-            chapterNum (int) : number of chapter 
-            verseNum (int) : number of verse
-            with_tashkeel (int) : to check if search with taskeel or not
-            mode3 (bool) : if true it will us mode 3 to search
+            verse (str): The verse to search.
+            sequances (str): The sequence to match.
+            chapterNum (int): The chapter number.
+            verseNum (int): The verse number.
+            with_tashkeel (int): Whether to search with tashkeel.
+            mode3 (bool): If true, use mode 3 for the search.
             
         Returns:
-            list of tuble :  (matched_sequance ,
-                              his_position ,
-                              verse number ,
-                              chapter number )
+            A list of tuples: (matched_sequance,
+                               his_position,
+                               verse number,
+                               chapter number).
 
-            Note: position will 0 if matched_sequance was part of sentence,
-                  and will number if  matched_sequance was token or sub-token
+            Note: The position is 0 if matched_sequance is part of a sentence.
+                  For a token or sub-token, it is the position number.
     """
     if verseNum<0 or chapterNum <0 :
         return []
-    #remove extra spaces
+    # Remove extra spaces.
     sequance = re.sub(r" +"," ",sequance)
     sequance = sequance.strip()
     
-    #strip tashkeel if with_tashkeel flage is false
+    # Strip tashkeel if the with_tashkeel flag is false.
     if not with_tashkeel:
         sequance = strip_tashkeel(sequance)
     
@@ -210,20 +209,19 @@ def hellper_pre_search_sequance(sequance,verse=None,chapterNum=0,
 
 def hellper_frequency_of_chars_in_verse(verse,charaters):
     """
-        this function count number of characters occurrence in verse
+        Count the occurrences of characters in a verse.
             
         Args:
-            verse (str): this verse that you need to 
-                         count it and default is None.
-            chracter (list) : list of characters that you want to count them 
+            verse (str): The verse in which to count characters. The default is None.
+            chracter (list): The list of characters to count.
     
         Returns:
-            {dic} : a dictionary and keys is a characters and value is count of 
-                    every chracter.
+            {dic}: A dictionary whose keys are characters and whose values
+                   are their counts.
     """
-    #dectionary that have frequency 
+    # Dictionary of frequencies.
     frequency = dict()
-    #count frequency of chars
+    # Count the frequency of each character.
     for char in charaters:
         frequency[char] = verse.count(char)
     return frequency
@@ -234,15 +232,15 @@ def hellper_frequency_of_chars_in_verse(verse,charaters):
 
 def hamming_distance(s1, s2):
     '''
-        get number of different character in s1 and s2
+        Get the number of characters that differ between s1 and s2.
     '''
     return sum(el1 != el2 for el1, el2 in zip(s1, s2))
 
 
 def get_word_num(char_num,sentece):
     '''
-       take's the position of letter and return the position 
-       of word that has this letter
+       Given the position of a letter, return the position of the word
+       containing it.
     '''
     lis = [len(i) for i in sentece.split()]
     coun = 0
@@ -253,19 +251,19 @@ def get_word_num(char_num,sentece):
 
 def hellper_search_with_pattern(pattern,sentence_pattern,sentence,ratio=1):
     '''
-       this function takes 0's,1's pattern and retuen matched words 
-       from sentence pattern dependent on the ratio to adopt threshold.
+       Given a pattern of zeros and ones, return matching words from the
+       sentence pattern using the ratio as the threshold.
        
        Args:
-           pattern (str): 0's,1's pattern that you need to search.
-           sentence_pattern (str): 0's,1's pattern of sentence to search inside it.
-           sentence (str): the real sentence in text format.
-           ratio (float): threshold of similarity , if 1 it will get the similar exactly,
-                          and if not ,it will get dependant on ratio number.
+           pattern (str): The pattern of zeros and ones to search for.
+           sentence_pattern (str): The sentence's pattern of zeros and ones in which to search.
+           sentence (str): The sentence as text.
+           ratio (float): The similarity threshold. A value of 1 requires an exact
+                          match. Other values determine the required similarity.
                           
-       Return:
-           [[list]] : it will return list of listes that have matched word, or 
-                      matched senteces and return empty list if not found.
+       Returns:
+           [[list]]: A list of lists containing matched words or sentences.
+                     If no matches are found, return an empty list.
     '''
     sentence_pattern_sequance = sentence_pattern.replace(" ","")
     pattern_len = len(pattern)

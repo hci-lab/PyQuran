@@ -1,7 +1,7 @@
 # Documentation
 
 * [Features](#features)
-* [Imporatan information](#imporatan-information)
+* [Important information](#important-information)
 * [Usage](#usage)
 * [Functions](#functions)
     * [Access functions](#access-functions)
@@ -11,7 +11,7 @@
         * [get_sura_number](#get_sura_number)
         * [get_sura_name](#get_sura_name)
         * [get_verse_count](#get_verse_count)
-    * [Manipulate functions](#manipulate-functions)
+    * [Manipulation functions](#manipulation-functions)
         * [separate_token_with_diacritics](#separate_token_with_diacritics)
         * [get_tashkeel_binary](#get_tashkeel_binary)
         * [unpack_alef_mad](#unpack_alef_mad)
@@ -24,7 +24,7 @@
         * [count_rasm](#count_rasm)
         * [count_token](#count_token)
         * [frequency_of_character](#frequency_of_character) 
-        * [generate_frequancy_dictionary](#generate_frequancy_dictionary)
+        * [generate_frequency_dictionary](#generate_frequency_dictionary)
         * [sort_dictionary_by_similarity](#sort_dictionary_by_similarity)
         * [check_sura_with_frequency](#check_sura_with_frequency)
         * [generate_latex_table](#generate_latex_table)
@@ -37,50 +37,50 @@
 
 # Features
 
-* Access Holy-Quran :
-    - get **Chapter** with/without diacritics.
-    - get **Verse** with/without diacritics.
-    - get **Token** (word).
-    - get **Chapter name** , **Chapter number**.
-    - get **Verses number** in verse.
-* Manipulate with Holy-Quran :
-    - Separate to **letters** with/without diacritics.
-    - Apply your **System** on Quran.
-    - get **Binary representation** of Holy-Quran as 0's , 1's.
-    - Extract **Taskill** from sentence. 
-    - Dealing with linguistic rules like :
-        - Transfer Alef-mad **"آ"** to "أَأْ" 
-    - Convert the **unicode of arabic** text to **buckwalter encoding** and vice versa
-    - Convert Quran to **buckwalter reprsentation** and vice versa. 
-* Analysis Holy-Quran:
-    - get **Frequency Matrix** of letters dependent on Applied _alphabet system_.
-    - get **Frequency dictionary** of tokens.
-    - sort **Frequency dictionary** using similarity threshold.
-* Search in Holy-Quran using :
-    - **Text** and ther is a variety options.
-    - **diacritics pattern**. 
-    - **binary representation pattern** using threshold.
+* Access the Holy Quran:
+    - Get a **chapter** with or without diacritics.
+    - Get a **verse** with or without diacritics.
+    - Get a **token** (word).
+    - Get a **chapter name** and **chapter number**.
+    - Get the **verse count**.
+* Manipulate the text of the Holy Quran:
+    - Separate the text into **letters** with or without diacritics.
+    - Apply your **system** to the Quran.
+    - Get a **binary representation** of the Holy Quran as 0s and 1s.
+    - Extract **tashkeel** from a sentence.
+    - Apply linguistic rules such as the following:
+        - Convert alef-mad **"آ"** to "أَأْ".
+    - Convert **Arabic text in Unicode** to **Buckwalter encoding** and vice versa.
+    - Convert the Quran to **Buckwalter representation** and vice versa.
+* Analyze the Holy Quran:
+    - Get a **frequency matrix** of letters based on the selected _alphabet system_.
+    - Get a **frequency dictionary** of tokens.
+    - Sort a **frequency dictionary** using a similarity threshold.
+* Search the Holy Quran using:
+    - **Text** with a variety of options.
+    - A **pattern of diacritics**.
+    - A **binary pattern** with a threshold.
 
 
 
 
 
-# Imporatan information
+# Important information
 
-* Note all verses/chapters/tokens start with **1** not **0**
+* Numbering for verses, chapters, and tokens starts at **1** rather than **0**.
 
-#### AlphaSystem : 
-it's collection of Alphabits that you can apply it on Quran as you need, where you can treat many characters as one character, like:
+#### AlphaSystem
+An AlphaSystem is a collection of letters you can apply to the Quran to treat multiple characters as one. For example:
 ```python
 system = [['أ','آ','إ'],['ت','ب']]
 ```
-here we treat **['أ','آ','إ']** as one character and **['ت','ب']** as another one and the **res characters** every one treat as one, this system applied to all functions in **PyQuran** in Counting,Search,Filltering ...etc. 
+Here, **['أ','آ','إ']** counts as one character and **['ت','ب']** counts as another. Each **remaining character** counts separately. This system applies to all **PyQuran** functions for counting, searching, filtering, and so on.
 
-the default system used in library treat every character as one , you will find some of **pre-defined** parts of system that you can use it to define your system , import **systems** to use them.
+The library's default system treats each character separately. Import **systems** to use the **predefined** groups when defining your own system.
 
-* pre-defined:
-    * withoutDotSystem (treat all characters has dot as one)
-    * hamazatSystem (treat all characters has hamza as one)
+* Predefined groups:
+    * withoutDotSystem (treats all characters with dots as one)
+    * hamazatSystem (treats all characters with hamza as one)
 
 ```python
 from pyquran import systems
@@ -104,7 +104,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### get_sura
 **get_sura(chapter_num,with_tashkeil)**
-- takes **chapter_num** it's the number of surah and returns **list of chapter verses** and the **with_tashkeil (optional)** is the diacritics option and if **_True_** return chapter with diacritics and if **False** return without and defualt _false_ .
+- Takes **chapter_num**, the surah number, and returns a **list of verses in the chapter**. The optional **with_tashkeil** argument includes diacritics when **True** and omits them when **False** (the default).
 
 ```python
   sura = pq.get_sura(108,True)
@@ -115,7 +115,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### get_verse
 **get_verse(chapter_num,verse_num,with_tashkeel)** 
-- takes the **chapter_num** , **verse_num** and and it return **verse content** and **with_tashkeil (optional)** is the diacritics option and if **_True_** return verses with diacritics and if **False** return without and defualt _false_.
+- Takes **chapter_num** and **verse_num** and returns the **verse content**. The optional **with_tashkeil** argument includes diacritics when **True** and omits them when **False** (the default).
 
 ```python
   ayahText=pq.get_verse(110,1,True)
@@ -126,7 +126,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### get_token
 **get_token(token_num , verse_num , chapter_num , with_tashkeel)** 
-- takes the **token_num** (position Of Token) , **verse_num** , **chapter_num** and it return **token**  and **with_tashkeil (optional)** is the diacritics option and if **_True_** return token with diacritics and if **False** return without and defualt _false_ .
+- Takes **token_num** (the token’s position), **verse_num**, and **chapter_num** and returns the **token**. The optional **with_tashkeil** argument includes diacritics when **True** and omits them when **False** (the default).
 
 
 ```python
@@ -138,7 +138,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### get_sura_number
 **get_sura_number(chapter_name)**
-- takes the name of chapter and return it's number.
+- Takes a chapter name and returns its number.
 
 ```python
   suraNumber = pq.get_sura_number('الملك')
@@ -149,7 +149,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### get_sura_name
 **get_sura_name(chapter_num)** 
-- takes the number of chapter and return it's.
+- Takes a chapter number and returns its name.
 
 ```python
   suraName = pq.get_sura_name(67)
@@ -160,7 +160,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### get_verse_count
 **get_verse_count(chapter)**
-- takes **chapter** and return the number of verses.
+- Takes a **chapter** and returns its number of verses.
 
 ```python
   numberOfAyat = pd.get_verse_count(pq.get_sura(110,True))
@@ -170,12 +170,12 @@ system = [['ت','ب'], systems.hamazatSystem]
 ```
 
 
-## Manipulate functions:
+## Manipulation functions:
 
 #### separate_token_with_diacritics
 
 **separate_token_with_diacritics(sentence)**
-- takes **sentence** and separate it to characters with there diacritics.
+- Splits **sentence** into characters, each with its diacritics.
 
 ```python
   wordSeparated = pq.separate_token_with_dicrites('إِنَّا أَعْطَيْنَكَ الْكَوْثَرَ')
@@ -186,7 +186,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### get_tashkeel_binary
 **get_tashkeel_binary(verse)**
-- takes the verses content or chapters with diacritics and it returns tuple of the mapping of **chracters with diacritics** to **0's,1's** and **harakah** represented as **1** and **sukun** represented as **0** and return list of diacritics too.
+- Takes verse text or chapters with diacritics and returns a tuple containing the mapping of **characters with diacritics** to **0s and 1s** and a list of the diacritics. A **harakah** is represented by **1** and a **sukun** by **0**.
 
 ```python
   pattern = pq.get_tashkeel_binary('إِنَّا أَعْطَيْنَكَ الْكَوْثَرَ')
@@ -198,7 +198,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### unpack_alef_mad
 **unpack_alef_mad(ayahWithAlefMad)**
-- takes **ayahWithAlefMad** (sentence that has Alef-Mad) and it returns the sentence after replace **Alef-mad** to **Alef-hamza-above + fatha** and **alef-hamza-above + sukun**.
+- Takes **ayahWithAlefMad** (a sentence containing Alef-Mad) and returns the sentence with **Alef-mad** replaced by **Alef-hamza-above + fatha** and **alef-hamza-above + sukun**.
 
 ```python
   unpackAlefMad = pq.unpack_alef_mad('آ')
@@ -209,7 +209,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### shape
 **shape(system)**
-- takes **system** (a new system for alphabets) ,system is "**a list of lists**" that want to treat every "**inner list**" as one character and returns a dictionary has the same value for each set of alphabets and diffirent values for the rest of alphabets , you can see to more details [here](#imporatan-information).
+- Takes **system**, a new system for the alphabet. The system is **a list of lists**, with each **inner list** treated as one character. The returned dictionary assigns the same value to the letters in each set and distinct values to the remaining letters. See [here](#important-information) for more details.
 
 ```python
   newSystem = [[pq.beh, pq.teh], [pq.jeem, pq.hah, pq.khah]]
@@ -222,7 +222,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### check_all_alphabet
 **check_all_alphabet(system)**
-- takes **system** and return the rest of default alphabet chracters that doesn't include **system**.
+- Takes **system** and returns the characters from the default alphabet that **system** does not include.
 
 ```python
   system = [[pq.beh, pq.teh], [pq.jeem, pq.hah, pq.khah]]
@@ -235,7 +235,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### check_system
 **def check_system(system, indx=None)**
-- takes **system** and return main system after apply new system and takes too **index (optional)** that return specific collection from main system.  
+- Takes **system** and returns the main system after applying the new system. Supply the optional **index** to return a specific collection from the main system.
 
 ```python
   # without index
@@ -257,9 +257,9 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### buckwalter_transliteration
 **buckwalter_transliteration(sentence, reverse)**
-- takes an **sentence** and **reverse (optional)** the trnslate option if **True** convert **sentence** from Arabic to BuckWalter and if **False (default)** convert **sentence** from BuckWalter to Arabic.
+- Takes a **sentence** and an optional **reverse** argument. If **True**, it converts the **sentence** from Arabic to Buckwalter. If **False** (the default), it converts the **sentence** from Buckwalter to Arabic.
 
-##### note**:the encoding with **diacritics** is  different from **without diacritics**.
+##### Note: The encoding **with diacritics** differs from the encoding **without diacritics**.
 
 ```python
   buckwalterEncode = pq.buckwalter_transliteration('إِنَّا أَعْطَيْنَكَ الْكَوْثَرَ')
@@ -271,8 +271,8 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### extract_tashkeel
 **extract_tashkeel(sentence)**
-- takes an **sentence** and return the tashleel only without charaters.
-**Comming soooooon =D .....Taha Magedy Note**
+- Takes a **sentence** and returns only its tashkeel, without the characters.
+**Coming soon =D … (Taha Magedy’s note)**
 
 
 
@@ -282,7 +282,7 @@ system = [['ت','ب'], systems.hamazatSystem]
 #### count_rasm
 
 `count_rasm(text, system=None)` returns a matrix with one row per verse and
-one column per letter group. By default each letter has its own column.
+one column per letter group. By default, each letter has its own column.
 
 ```python
 verses = pq.quran.get_sura(108)
@@ -293,8 +293,8 @@ print(counts[:, kaf_column].tolist())  # [2, 1, 1]
 
 #### count_token
 **count_token(text)** 
-- takes **text** (chapter/verse) and returns the number of tokens.
-###### ***note***: the harf ('و') is not calculated as token alone
+- Takes **text** (a chapter or verse) and returns the number of tokens.
+###### ***Note***: The harf ('و') is not counted as a separate token.
 
 ```python
   numberOfToken=pq.count_token(tools.get_sura(110))
@@ -306,17 +306,17 @@ print(counts[:, kaf_column].tolist())  # [2, 1, 1]
 
 #### frequency_of_character 
 **frequency_of_character(characters,verse=None,chapterNum=0,verseNum=0,with_tashkeel=False)**
-- takes **characters** that you need to count , return dictionary that havecounts characters occurrence for verses or with chapter or even all quran and the dictionary contains the key char and values is an occurrence of character .
-- optional opptions: 
-    - **verse** (str): if passed, it will applied to this string only 
-    - **chapterNum** (int) : if passed only, it will applied to this chapter only.
-    - **verseNum** (int) :
-        - if passed only, it will applied to **verseNum** for **all Chapters**.
-        - if passed with **chapterNum**, it will applied to verseNum for **chapterNum**.
+- Takes the **characters** to count in verses, a chapter, or the entire Quran. The returned dictionary maps each character to its number of occurrences.
+- Optional arguments:
+    - **verse** (str): If supplied, count only in this string.
+    - **chapterNum** (int): If supplied alone, count only in this chapter.
+    - **verseNum** (int):
+        - If supplied alone, count in verse **verseNum** of **every chapter**.
+        - If supplied with **chapterNum**, count in verse **verseNum** of chapter **chapterNum**.
     - **with_tashkeel** (bool):
-        - if **True** applied to Quran **with** Tashkieel.
-        - if **False** applied to Quran **without** Tashkieel.
-- Note : if don't pass any  **optional opptions** it will applied to all **Quran**.
+        - If **True**, count in the Quran **with** tashkeel.
+        - If **False**, count in the Quran **without** tashkeel.
+- Note: If you omit all **optional arguments**, the count covers the entire **Quran**.
 
 ```python
   frequencyOfChar =tools.frequency_of_character(['أ','ب'],'قل أعوذ برب الناس',114,1)
@@ -326,9 +326,9 @@ print(counts[:, kaf_column].tolist())  # [2, 1, 1]
 ```
 
 
-#### generate_frequancy_dictionary
+#### generate_frequency_dictionary
 **generate_frequency_dictionary(suraNumber=None)** 
-- takes **suraNumber (optional)** the number of chapter and it returns the dictionary of  words contains the **word** as key and its **frequency** as value and if not pass **suraNumber** it will applied to **all-Quran**.
+- Takes an optional **suraNumber**, the chapter number, and returns a dictionary with each **word** as a key and its **frequency** as the value. If you omit **suraNumber**, the count covers the **entire Quran**.
 
 ```python
   dictionaryFrequency = pq.generate_frequency_dictionary(114)
@@ -340,7 +340,7 @@ print(counts[:, kaf_column].tolist())  # [2, 1, 1]
 
 #### sort_dictionary_by_similarity
 **sort_dictionary_by_similarity(frequency_dictionary,threshold=0.8)**
-- using to **cluster words  by using similarity** and sort every bunch of word  by most common and sort bunches descending in the same time takes the frequency dictionary generated using [generate_frequency_dictionary](#generate_frequency_dictionary) function. This function takes dictionary of frequencies and **threshold (optional)** to specify **the degree of similarity** 
+- Takes the frequency dictionary generated by [generate_frequency_dictionary](#generate_frequency_dictionary). It **groups words by similarity**, sorts the words in each group by frequency (most common first), and sorts the groups in descending order. The optional **threshold** specifies **the degree of similarity**.
  
 ```python
   sortedDictionary = pq.sort_dictionary_by_similarity(dictionaryFrequency)
@@ -364,7 +364,7 @@ Returns `True` when the dictionary contains exactly the words returned by
 
 #### generate_latex_table
 **generate_latex_table(dictionary,filename,location=".")**
-- generates latex code of table of frequency it takes dictionary frequency ,it takes **dictionary** (frequency dictionary) , **filename** and **location** (location to save) , the default location is same directory by symbol '.', then it returns **True** if the operation of generation completed successfully **False** if something wrong 
+- Generates LaTeX code for a frequency table. It takes a frequency **dictionary**, a **filename**, and a **location** where the file will be saved. The default location is the current directory ('.'). It returns **True** if the table was generated successfully and **False** if something went wrong.
 
 ```python
   latexTable = pq.generate_latex_table(dictionaryFrequency,'any_file_name')
@@ -378,37 +378,37 @@ Returns `True` when the dictionary contains exactly the words returned by
 
 #### search_sequence
 **search_sequence(sequancesList,verse=None,chapterNum=0,verseNum=0,mode=3)**
-- take list of sequances and return matched sequance, it search in verse ot chapter or All Quran,
-    - it return for every match :
-         - matched sequance 
-         - chapter number of occurrence
-         - token number if word and 0 if sentence
+- Takes a list of sequences and returns the matches found in a verse, a chapter, or the entire Quran.
+    - For each match, it returns:
+         - The matched sequence.
+         - The number of the chapter in which it occurs.
+         - The token number for a word, or 0 for a sentence.
         
-    - Note :
-         - if found verse != None it will use it en search .    
-         - if no verse and found chapterNum and verseNum it will use this verse and use it to search.
-         - if no verse and no verseNum and found chapterNum it will search in chapter.
-         - if no verse and no chapterNum and no verseNum it will search in All Quran.
+    - Note:
+         - If verse != None, search that verse.
+         - If verse is omitted and chapterNum and verseNum are supplied, search the specified verse.
+         - If verse and verseNum are omitted and chapterNum is supplied, search that chapter.
+         - If verse, chapterNum, and verseNum are all omitted, search the entire Quran.
         
-    - it has many modes:
-        1. search with decorated sequance (with tashkeel), and return matched sequance with decorates (with tashkil).
-        2. search without decorated sequance (without tashkeel), and return matched sequance without decorates (without tashkil).
-        3. search without decorated sequance (without tashkeel), and return matched sequance with decorates (with tashkil).
+    - Search modes:
+        1. Search for a sequence with tashkeel and return the match with tashkeel.
+        2. Search for a sequence without tashkeel and return the match without tashkeel.
+        3. Search for a sequence without tashkeel and return the match with tashkeel.
             
         
-    - optional opptions: 
-        - **verse** (str): if passed, it will applied to this string only 
-        - **chapterNum** (int) : if passed only, it will applied to this chapter only.
-        - **verseNum** (int) :
-            - if passed only, it will applied to **verseNum** for **all Chapters**.
-            - if passed with **chapterNum**, it will applied to verseNum for **chapterNum**.
+    - Optional arguments:
+        - **verse** (str): If supplied, search only this string.
+        - **chapterNum** (int): If supplied alone, search only this chapter.
+        - **verseNum** (int):
+            - If supplied alone, search verse **verseNum** in **every chapter**.
+            - If supplied with **chapterNum**, search verse **verseNum** in chapter **chapterNum**.
         - **with_tashkeel** (bool):
-            - if **True** applied to Quran **with** Tashkieel.
-            - if **False** applied to Quran **without** Tashkieel.
-            - mode (int): this mode that you need to use and default mode 3
+            - If **True**, search the Quran **with** tashkeel.
+            - If **False**, search the Quran **without** tashkeel.
+            - mode (int): The search mode. Defaults to 3.
             
-    - Note : if don't pass any  **optional opptions** it will applied to all **Quran**.
-    - Returns: dict() : key is sequances and value is a list of matched_sequance and their positions
+    - Note: If you omit all **optional arguments**, the search covers the entire **Quran**.
+    - Returns a dict() in which each key is a sequence and its value is a list of matched sequences and their positions.
 
 ```python
   matchedKeyword = pq.search_sequence(['قل أعوذ برب'])
@@ -420,7 +420,7 @@ Returns `True` when the dictionary contains exactly the words returned by
 
 #### search_string_with_tashkeel
 **search_string_with_tashkeel(sentence,tashkeel_pattern)**
-- takes an **sentence** and **tashkeel_pattern** (composed of 0's , 1's) and it returns the locations that matched the pattern of diacrictics start index **inclusive** and end index **exculsive** and return empty list if not found.
+- Takes a **sentence** and a **tashkeel_pattern** (composed of 0s and 1s) and returns the positions that match the diacritic pattern. The start index is **inclusive** and the end index is **exclusive**. It returns an empty list if there are no matches.
 
 ```python
 
@@ -435,17 +435,17 @@ Returns `True` when the dictionary contains exactly the words returned by
 
 #### search_with_pattern 
 **search_with_pattern(pattern,sentence=None,verseNum=None,chapterNum=None,threshold=1)**
-- this function use to search in 0's,1's pattern and return matched words from sentence pattern dependent on the    threshold, it takes a **patter** that you need to looking for , and **sentence (optional)** (sentence where will   search), **chapterNum (opetional)** and **verseNum (opetional)** and return list of matched words and sentences. 
+- Searches the sentence’s pattern of 0s and 1s using the given threshold and returns the words covered by each match. It takes the **pattern** to look for, the optional **sentence** to search, and the optional **chapterNum** and **verseNum**. It returns a list of matching words and sentences.
 
-    - Cases: 
-        1. if pass sentece only or with another args 
-           it will search in sentece only.
-        2. if not passed sentence and passed verseNum and chapterNum,
-           it will search in this verseNum that exist in chapterNum only.
-        3. if not passed sentence,verseNum and passed chapterNum only,
-           it will search in this specific chapter only
+    - Cases:
+        1. If you supply sentence, either alone or with other arguments,
+           the function searches only that sentence.
+        2. If you omit sentence and supply verseNum and chapterNum,
+           the function searches only verse verseNum in chapter chapterNum.
+        3. If you omit sentence and verseNum and supply only chapterNum,
+           the function searches only that chapter.
     
-      * Note : it's takes time dependent on your threshold and size of chapter, so it's not support to search on All-Quran becouse it take very long time more than 11 min.
+      * Note: Search time depends on the threshold and the size of the chapter. Searching the entire Quran is unsupported because it takes more than 11 minutes.
 
 ```python
 

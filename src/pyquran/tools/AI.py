@@ -1,13 +1,13 @@
-"""Contains encoding tools to apply Machine Learning and Deep Learning algorithms
-on Quran and Arabic text generally."""
+"""Encoding tools for applying machine learning and deep learning algorithms
+to the Quran and to Arabic text in general."""
 
 from . import arabic
 
 
 def get_alphabet_tashkeel_combination(tashkeel=arabic.shortharakat):
-    ''' Creating Letters with (fatha, damma, kasra, sukun) combinations
+    '''Create combinations of letters and diacritics (fatha, damma, kasra, sukun).
     Args:
-        tashkeel: Opiotnal, [char], a list of diacritics.
+        tashkeel: Optional, [char], a list of diacritics.
 
     Example:
     ```python
@@ -25,9 +25,9 @@ def get_alphabet_tashkeel_combination(tashkeel=arabic.shortharakat):
                 arabic_alphabet_tashkeel.append(letter + haraka)
 
     '''
-        * Adding alphabets without tashkeel in front of 
-          the letters/tashkeel combination
-        * [] => alphabet without taskell then alphabet with fatha, ...
+        * Add the alphabet without tashkeel before the combinations
+          of letters and tashkeel.
+        * [] => alphabet without tashkeel, then alphabet with fatha, ...
     '''
     alphabet = [] + arabic.alphabet
     alphabet += ' '
@@ -39,20 +39,20 @@ def get_alphabet_tashkeel_combination(tashkeel=arabic.shortharakat):
 def one_hot(string, padding_length=0):
     '''
         * Optimized for memory use.
-        * encodes each letter in string with ont-hot vector
-        * returns a list of one-hot vectors a list of (1*182) vectors
+        * Encodes each letter in the string as a one-hot vector.
+        * Returns a list of one-hot vectors, each of size (1*182).
         * letter -> 1*182 vector
     '''
     cleanedString = factor_shadda_tanwin(string)
     charCleanedString = separate_token_with_dicrites(cleanedString)
 
-    # Initializing a Matrix
+    # Initialize a matrix.
     encodedString = np.zeros( (padding_length, len(lettersTashkeelCombination)) )
 
     letter = 0
     for char in charCleanedString:
         one_index = lettersTashkeelCombination.index(char)
-        # * add 1 for the current letter in one_index
+        # * Add 1 for the current letter at one_index.
         encodedString[letter][one_index] = 1
         letter +=1
 

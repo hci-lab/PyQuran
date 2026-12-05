@@ -1,4 +1,4 @@
-"""This modules contains functions to retrieve from quran.
+"""This module contains functions for retrieving text from the Quran.
 """
 from importlib.resources import files
 from xml.etree import ElementTree
@@ -10,7 +10,7 @@ from . import error, filtering
 # the same way whether PyQuran runs from a checkout, a wheel, or a zip.
 corpus_path = files('pyquran') / 'QuranCorpus' / 'quran-uthmani.xml'
 
-# Parsing xml
+# Parse the XML.
 with corpus_path.open('rb') as corpus_file:
     quran_tree = ElementTree.parse(corpus_file)
 
@@ -23,20 +23,19 @@ def _validate_sura_number(sura_number):
 
 
 def get_sura(sura_number, with_tashkeel=False, basmalah=False):
-    """returns a sura as a list of verses.
+    """Return a sura as a list of verses.
 
     Args:
-        sura_number: 1 <= Integer <= 114, the ordered number of sura in Mushaf.
-        with_tashkeel: Boolean, if true return sura with tashkeel else return
-                       without.
-        basmalah: Boolean, adding basmalah as aya.
+        sura_number: The sura's position in the Mushaf, an integer from 1 to 114.
+        with_tashkeel: Boolean. If true, return the sura with tashkeel.
+                       Otherwise, return it without tashkeel.
+        basmalah: A Boolean indicating whether to add the basmalah as an aya.
     Returns:
-         [str]: a list of sura's ayat.
+         [str]: A list of the sura's ayat.
 
     Note:
-        Index statrts at zero.
-        So if the order number of an aya is x, then it's at (x-1) in the returned
-        list.
+        The index starts at zero, so aya number x is at index (x-1) in the
+        returned list.
 
     Example:
     ```python
@@ -78,11 +77,11 @@ def fetch_aya(sura_number, aya_number):
     """
 
     Args:
-        param1 (int): the ordered number of sura in The Mus'haf.
-        param2 (int): the ordered number of aya in The Mus'haf.
+        param1 (int): The sura's position in the Mus'haf.
+        param2 (int): The aya's position in the Mus'haf.
 
     Returns:
-        str: an aya as a string
+        str: An aya as a string.
 
     """
 
@@ -104,12 +103,12 @@ def retrieve_qruan_as_one_string():
 def get_sura_number(sura_name):
     """
     Args:
-        sura_name (str) : string represents the sura name.
+        sura_name (str): A string representing the sura name.
     Returns:
-        int: the sura number which name is sura_name.
+        int: The number of the sura named sura_name.
     Note:
-        Do not forget that the index of the returned list starts at zero.
-        So if the order Sura number is x, then it's at (x-1) in the list.
+        The index of the returned list starts at zero, so sura number x is
+        at index (x-1) in the list.
 
     Example:
     ```python
@@ -125,15 +124,15 @@ def get_sura_number(sura_name):
     return suraNumber
 
 def get_sura_name(sura_number=None):
-    """Returns the name of `sura_number`. If `sura_number=None` a list of all
-    sura's names is retunred.
+    """Return the name of the sura numbered `sura_number`. If `sura_number=None`,
+    return a list of all sura names.
 
     Args:
-        sura_number: Optional, 1 <= Integer <= 114, the ordered number of sura in Mushaf.
+        sura_number: Optional. The sura's position in the Mushaf, an integer from 1 to 114.
 
     Returns:
-        str: the sura name which number is sura_number.
-        [srt]: list of all suras' names (if the sura_number parameter is None).
+        str: The name of the sura numbered sura_number.
+        [str]: A list of all sura names if the sura_number parameter is None.
 
     Example:
     ```python
@@ -141,33 +140,33 @@ def get_sura_name(sura_number=None):
     >>> 'البقرة'
     ```
     """
-    # get all suras
+    # Get all suras.
     suras_list = quran_tree.findall('sura')
     if sura_number is None :
         suraName = [(suras_list[i].attrib['name']) for i in range(0,114)]
     else:
-        # get suraName
+        # Get suraName.
         _validate_sura_number(sura_number)
         suraName = suras_list[sura_number-1].attrib['name']
-    # return suraName
+    # Return suraName.
     return  suraName
 
 
 
-# Redandant: 
+# Redundant:
 # 
 def get_verse(sura_number, verse_number, with_tashkeel=False):
     """
-        get specific verse form specific chapter
+        Get a specific verse from a specific chapter.
         
         Args:
-            sura_number: 1 <= Integer <= 114, the ordered number of sura in Mushaf.
-            verse_number: Integer > 0,  number of verse.
-            with_tashkeel: Boolean, if true return sura with tashkeel else return
-                           without.
+            sura_number: The sura's position in the Mushaf, an integer from 1 to 114.
+            verse_number: The verse number, an integer greater than zero.
+            with_tashkeel: Boolean. If true, return the sura with tashkeel.
+                           Otherwise, return it without tashkeel.
 
         Returns:
-            str:  a verse.
+            str: A verse.
 
         Example:
         ```python

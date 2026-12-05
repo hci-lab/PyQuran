@@ -1,4 +1,4 @@
-"""unittest module for pyquran.py
+"""The unittest module for pyquran.py.
 """
 import unittest
 import numpy as np
@@ -307,7 +307,7 @@ class Testing_pyquran(unittest.TestCase):
 
     def test_count_rasm(self):
 
-       # test case 1: small surah with system
+       # Test case 1: a short surah with a system.
 
        system = [[beh, teh, theh],
                  [jeem, hah, khah]]
@@ -320,7 +320,7 @@ class Testing_pyquran(unittest.TestCase):
        self.assertEqual(returnedNParray.shape, (3, 33))
        self.assertEqual(list(returnedNParray[0]), expectedFROW)
 
-       # Shuffle a subsystem "same result expected"
+       # Shuffling a subsystem should give the same result.
        system = [[theh, beh, teh],
                  [jeem, hah, khah]]
 
@@ -328,7 +328,7 @@ class Testing_pyquran(unittest.TestCase):
        self.assertEqual(returnedNParray.shape, (3, 33))
        self.assertEqual(list(returnedNParray[0]), expectedFROW)
 
-       #Shuffle system "same result expected"
+       # Shuffling the system should give the same result.
        system = [[jeem, hah, khah],
                  [theh, beh, teh]]
 
@@ -342,7 +342,7 @@ class Testing_pyquran(unittest.TestCase):
        self.assertEqual(returnedNParray.shape, (3, 33))
        self.assertEqual(list(returnedNParray[0]), expectedFROW)
 
-       #build a very strange system :"D
+       # Build a very unusual system. :"D
        system = [[jeem, alef_hamza_above, waw, ghain],
                  [meem, sheen, teh_marbuta, zah],
                  [lam, alef_maksura, dal]]
@@ -357,12 +357,12 @@ class Testing_pyquran(unittest.TestCase):
 
 
 
-       # test case 2: big surah with system
+       # Test case 2: a long surah with a system.
        system = [[beh, teh, theh], [jeem, hah, khah]]
        returnedNParray = pyquran.count_rasm(quran.get_sura(2), system)
        self.assertEqual(returnedNParray.shape, (286, 33))
 
-      # test case 3: without system
+       # Test case 3: without a system.
        returnedNParray = pyquran.count_rasm(quran.get_sura(110))
        expectedFROW = [1, 0, 0, 0, 0, 1, 0, 4, 0, 0, 1, 0, 1, 1,
                        0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0,
@@ -370,11 +370,11 @@ class Testing_pyquran(unittest.TestCase):
        self.assertEqual(returnedNParray.shape, (3, 37))
        self.assertEqual(list(returnedNParray[0]), expectedFROW)
 
-       # Test case 4: repeat a char in two subsystems
+       # Test case 4: repeat a character in two subsystems.
        system = [[beh, teh, theh], [jeem, hah, khah, beh]]
        self.assertRaises(ValueError, pyquran.count_rasm, quran.get_sura(110), system)
 
-       # Test case 5: path a system (as a list not list of lists)
+       # Test case 5: pass a system as a flat list instead of a list of lists.
        self.assertRaises(ValueError, pyquran.count_rasm, quran.get_sura(110), [beh, teh, theh])
        self.assertRaises(ValueError, pyquran.count_rasm, quran.get_sura(110), [[beh, teh, theh], hah])
 
@@ -386,36 +386,36 @@ class Testing_pyquran(unittest.TestCase):
         indx = list(alphabet).index(beh)
         self.assertEqual(actualList[indx], [beh, teh, theh])
         indx = list(alphabet).index(jeem)
-        # subtract 2 because teh and theh count as beh(all of them equal 7)
+        # Subtract 2 because teh and theh count as beh (all three equal 7).
         self.assertEqual(actualList[indx-2], [jeem, hah, khah])
 
 
     def test_buckwalter_transliteration(self):
-           # test case 1:"from arabic without tashkeel to buckwalter "
+           # Test case 1: from Arabic without tashkeel to Buckwalter.
            self.assertEqual(pyquran.buckwalter_transliteration("مرحبا"), "mrHbA")
 
-           # test case 2:"from arabic with tashkeel to buckwalter "
+           # Test case 2: from Arabic with tashkeel to Buckwalter.
            arabicText = "يُولَدُ جَمِيعُ ٱلنّاسِ أَحْرَارًا مُتَسَاوِينَ فِي ٱلْكَرَامَةِ وَٱلْحُقُوقِ. وَقَدْ وُهِبُوا عَقْلًا وَضَمِيرًا وَعَلَيْهِمْ أَنْ يُعَامِلَ بَعْضُهُمْ بَعْضًا بِرُوحِ ٱلْإِخَاءِ"
            expectedTransliteration = "yuwladu jamiyEu {ln~Asi >aHoraArFA mutasaAwiyna fiy {lokaraAmapi wa{loHuquwqi. waqado wuhibuwA EaqolFA waDamiyrFA waEalayohimo >ano yuEaAmila baEoDuhumo baEoDFA biruwHi {lo<ixaA'i"
            self.assertEqual(pyquran.buckwalter_transliteration(arabicText),
                             expectedTransliteration)
 
-           # test case 3:"from buckwalter to arabic"
+           # Test case 3: from Buckwalter to Arabic.
            bulkwalter = "mutasaAwiyna fiy {lokaraAmapi wa{loHuquwqi."
            expectedTransliteration = "مُتَسَاوِينَ فِي ٱلْكَرَامَةِ وَٱلْحُقُوقِ."
            self.assertEqual(pyquran.buckwalter_transliteration(bulkwalter, True),
                             expectedTransliteration)
 
     def test_get_verse_count(self):
-        # count elfatha with basmala
+        # Count the verses in Al-Fatiha with the basmala.
         self.assertEqual(pyquran.get_verse_count(quran.get_sura(1)), 7)
 
         self.assertEqual(pyquran.get_verse_count(quran.get_sura(9)), 129)
 
     def test_count_token(self):
-        # count sura's tokens
+        # Count the tokens in a sura.
         self.assertEqual(pyquran.count_token(quran.get_sura(112)), 15)
-        # count ayah's tokens
+        # Count the tokens in an ayah.
         self.assertEqual(pyquran.count_token(quran.get_sura(112)[0]), 4)
 
     def test_count_token_ignores_empty_fields(self):

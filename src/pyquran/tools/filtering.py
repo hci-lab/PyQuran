@@ -1,5 +1,5 @@
 '''Contains Uthmanic symbols and related functions.
-    reference: en.wikipedia.org/wiki/Arabic_script_in_Unicode
+    Reference: en.wikipedia.org/wiki/Arabic_script_in_Unicode
 '''
 
 import re
@@ -35,7 +35,7 @@ lam_hamza_alef = re.compile(r'(ل[َُِّْ]*)ـٔ(?=َا)')
 
 recitationSymbols = [ 
     alef_wasl_with_saad_above, # Replace with alef
-    hamza_above, # Remain
+    hamza_above, # Keep
     small_high_meem, # Remove
     small_low_meem, # Remove
     *pause_and_sajdah_marks,
@@ -56,7 +56,7 @@ recitationSymbols = [
 
 'my_user_name'
 '''
-# Cannot fide hamza_above
+# Cannot find hamza_above.
 import tools
 import arabic
 x = tools.search_sequence([hamza_above])
@@ -75,10 +75,10 @@ print(p.findall(hamza_above))
 '''
 
 """
-    problems;
-        * 'ء' is removed from AlNsaa 92  u'\u0621'
+    Problems:
+        * 'ء' (u'\u0621') is removed from AlNsaa 92.
         * hamza_above     = '\u0654' # u'\u0654'
-        * 1:126 الأخر what is this hamza?! is it أ or alef + hamza above?
+        * What is the hamza in الأخر in 1:126? Is it أ or alef + hamza above?
 
     In [1]: u'\u0621'
     Out[1]: 'ء'
