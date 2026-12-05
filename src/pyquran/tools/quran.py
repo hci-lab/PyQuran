@@ -1,24 +1,18 @@
 """This modules contains functions to retrieve from quran.
 """
+from importlib.resources import files
 from xml.etree import ElementTree
-import arabic as ar
-import filtering
-import error
-import os
 
-# Relative path to this modul's location in PyQuran.
-corpus_xml_relative_path= '../QuranCorpus/quran-uthmani.xml'
+from . import arabic as ar
+from . import error, filtering
 
-# The current path of the current module.
-current_path  = os.path.dirname(os.path.abspath(__file__))
-# Joining this module's path with the relative path of the corpus
-corpus_path = os.path.join(current_path, corpus_xml_relative_path)
-
-
-
+# The corpus ships inside the package (pyquran/QuranCorpus/), so it is found
+# the same way whether PyQuran runs from a checkout, a wheel, or a zip.
+corpus_path = files('pyquran') / 'QuranCorpus' / 'quran-uthmani.xml'
 
 # Parsing xml
-quran_tree = ElementTree.parse(corpus_path)
+with corpus_path.open('rb') as corpus_file:
+    quran_tree = ElementTree.parse(corpus_file)
 
 
 def _validate_sura_number(sura_number):

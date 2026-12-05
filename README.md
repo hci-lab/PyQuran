@@ -76,6 +76,19 @@ To contribute and maintain PyQuran, Please read  [CONTRIBUTING](https://hci-lab.
 ## Install
 - From PyPI: `$ pip3 install pyquran`
 
+## Development
+The package lives in `src/pyquran/`. Install it in editable mode once, then
+edits take effect without reinstalling:
+
+```sh
+pip install -e .
+sh testing/run_test.sh
+```
+
+Inside the package, import sibling modules relatively
+(`from ..tools import quran`); tests and scripts use `import pyquran`.
+Do not add `sys.path` tweaks.
+
 ## Citing
 ```
 @MISC {PyQuran2018,

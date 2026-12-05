@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyquran"
+version = "2.0.0"
+description = "PyQuran: The Python package for Quranic Analysis"
+readme = "README.md"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [
+    { name = "Waleed A. Yousef" },
+    { name = "Taha M. Madbouly", email = "tahamagdy@fci.helwan.edu.eg" },
+    { name = "Omar M. Ibrahime" },
+    { name = "Ali H. El-Kassas" },
+    { name = "Ali O. Hassan" },
+    { name = "Abdallah R. Albohy" },
+    { name = "Moustafa A. Mahmoud" },
+]
+dependencies = ["numpy", "pyarabic"]
+
+[project.urls]
+Homepage = "https://github.com/hci-lab/PyQuran"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pyquran = ["QuranCorpus/*.xml", "QuranCorpus/*.txt"]

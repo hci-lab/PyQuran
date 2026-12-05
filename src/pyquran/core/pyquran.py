@@ -6,41 +6,18 @@ This module contains tools for `Quranic Analysis`
 (More expressive description later)
 
 """
-# Adding another searching path
-from sys import path
-import os
-
-# The current path of the current module.
-path_current_module = os.path.dirname(os.path.abspath(__file__))
-tools_modules = '../tools/'
-tools_path = os.path.join(path_current_module, tools_modules)
-
-path.append(tools_path)
-
-
-
-
-import quran
-import sys
-import error
-import numpy
+import functools
 import operator
 import re
-import searchHelper
-import functools
 import difflib as dif
-import arabic
-from arabic import *
-from pyarabic.araby import strip_tashkeel, strip_tatweel,separate,strip_tatweel
-
+from collections import Counter, OrderedDict, defaultdict
 from itertools import chain
-from collections import Counter, defaultdict
 
+import numpy
+from pyarabic.araby import strip_tashkeel, strip_tatweel, separate
 
-import buckwalter
-import sys
-import shapeHelper
-from collections import OrderedDict
+from ..tools import arabic, buckwalter, error, quran, searchHelper, shapeHelper
+from ..tools.arabic import *
 
 from xml.etree.ElementTree import ElementTree
 from xml.etree.ElementTree import Element
