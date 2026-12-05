@@ -1,6 +1,6 @@
 ## Alphabets
-We use [PyArabic](https://pypi.python.org/pypi/PyArabic/0.6.2) constants which
-represents letters, instead of writting Arabic in the code.
+We use [PyArabic](https://pypi.python.org/pypi/PyArabic/0.6.2) constants to represent
+letters instead of writing Arabic in the code.
 
 ```python
 hamza            = u'\u0621'
@@ -47,29 +47,29 @@ alef_wasl        = u'\u0671'
 
 
 ## Alphabetical Systems (Definitions)
-[**Rasm**](https://en.wikipedia.org/wiki/Rasm): is any set of letters which are
-writtern in the same form, namely; they are indistinguishable in wirtting by
-they are distinguished from the context. For example, the letters  ت ث ن ى,
-they can be written with only one rasm ىـ, without dots.
+[**Rasm**](https://en.wikipedia.org/wiki/Rasm) is any set of letters with the
+same written form. Context distinguishes letters that are indistinguishable
+in writing. For example, the letters ت ث ن ى can all be written with a
+single rasm ىـ, without dots.
 
-**Alphabetical System**: is a set of rasm; dynamically constructed by 
-specifying the letters that you will treat them as one rasm. By the way,  the
-default Arabic alphabet is a special case of the **Alphabetical System** where
-each letter is as one rasm.
+An **Alphabetical System** is a set of rasm constructed dynamically by
+specifying which letters to treat as one rasm. The default Arabic alphabet
+is a special case of the **Alphabetical System** in which each letter is
+treated as one rasm.
 
 
-**Predefined systems** are stored in `systems` object.
+**Predefined systems** are stored in the `systems` object.
 
-1. **Default**: each letter is treated as a unique rasm.
-2. **Without Dots**: by removing the dots some letters will be
-    indistinguishable; those letters are treated as one rasm.
-    The following example shows the (Without Dots) system as a list of lists;
-    where the sublist contains the letters which share the same rasm.
-3. **Hamazat**: consider each any letter accompanied by hamaz ء as one rasm.
+1. **Default**: Each letter is treated as a unique rasm.
+2. **Without Dots**: Removing the dots makes some letters indistinguishable.
+    These letters are treated as one rasm. The following example shows the
+    Without Dots system as a list of lists. Each sublist contains letters
+    that share a rasm.
+3. **Hamazat**: Treat any letter accompanied by hamza ء as one rasm.
 
-**NOTE**: You may go further and construct your system by speicying what 
-letters you want to treat as one rasm, then you can do some statistical
-analysis like, count, variance, average, ...
+**Note**: You can construct your own system by specifying which letters
+to treat as one rasm. You can then perform statistical analyses, such as
+calculating counts, variances, and averages.
 
 Example:
 ```python
@@ -92,13 +92,13 @@ Out:
 system = [[alef_hamza_above, alef],
           [beh, teh]]
 ```
-The previous piece of code means "Treat *alef_hamza_above* and *alef*
-as the same one latter, also treat *beh* and *teh* as one letter as well".
+This code treats *alef_hamza_above* and *alef* as one letter. It also
+treats *beh* and *teh* as one letter.
 
-The rest of letters can be dynamically constructed using `check_system()`
+The remaining letters can be constructed dynamically using `check_system()`.
 
-And then, a system can be applied to some text analysis functions like counting,
-filtering, etc.
+The system can then be used with text analysis functions such as counting
+and filtering.
 
 
 
@@ -111,23 +111,25 @@ check_system(system, index=None)
 ```
 
 
- Returns the alphabet including treated-as-one letters. If you pass the index as the second optional arguement, it returns the letter of the that index only, not the hole alphabet.
+Return the alphabet, including groups of letters treated as one letter.
+If you pass an index as the optional second argument, return only the letter
+at that index in the alphabet.
 
 
  
 __Args__
 
  
-- __system__: [[char]], a list of letters, where each letter to be treated as
-one letter are in one sub-list,  see  [Alphabetical Systems](#alphabetical-systems).
+- __system__: [[char]], a list of letters. Each sublist contains letters to be
+treated as one letter. See [Alphabetical Systems](#alphabetical-systems).
  
-- __index__: Optional integer, is a index of a letter in the new system.
+- __index__: Optional integer giving the index of a letter in the new system.
 
  
 __Returns__
 
   
-- __list__: full sorted system or a specific index.
+- __list__: The full sorted system or a specific index.
 
 
 __Example__
@@ -171,8 +173,8 @@ q.check_system([['alef', 'beh']])
 ['ى'],
 ['ي']]
 ```
-The previous example prints each letter as one element in a new alphabet list,
-as you can see the two letters alef and beh are considered one letter.
+The example prints each letter as one element in a new alphabet list.
+The letters alef and beh are treated as one letter.
 
 ----
 
@@ -184,7 +186,7 @@ factor_alef_mad(sentance)
 ```
 
 
-It returns the `sentance` having alef_mad factored into alef_hamza and alef_wasel.
+Return `sentance` with alef_mad factored into alef_hamza and alef_wasel.
 
  
 __Args__
@@ -196,7 +198,7 @@ __Args__
 __Returns__
 
   
-- __str__: sentance having the alef_mad factored
+- __str__: The sentence with alef_mad factored.
 
  
 __Example__
@@ -217,7 +219,7 @@ grouping_letter_diacritics(sentance)
 ```
 
 
-Grouping each letter with its diacritics.
+Group each letter with its diacritics.
 
 
 __Args__
@@ -229,7 +231,7 @@ __Args__
 __Returns__
 
  
-- __[str]__: a list of _x_, where _x_ is the letter accompanied with its
+- __[str]__: A list of _x_, where _x_ is a letter accompanied by its
 diacritics.
 
 
@@ -251,19 +253,19 @@ alphabet_excluding(excludedLetters)
 ```
 
 
-returns the alphabet excluding `excludedLetters`.
+Return the alphabet excluding `excludedLetters`.
 
 
 __Args__
 
  
-- __excludedLetters__: list[Char], letters to be excluded from the alphabet.
+- __excludedLetters__: list[Char], letters to exclude from the alphabet.
 
 
 __Returns__
 
  
-- __str__: alphabet excluding  `excludedLetters`.
+- __str__: The alphabet excluding `excludedLetters`.
 
 
 __Example__
@@ -313,13 +315,13 @@ strip_tashkeel(string)
 ```
 
 
-convert any letter in the `listOfLetter` to `letter` in the given text
+Convert any letter in `listOfLetter` to `letter` in the given text.
 
 
 __Args__
 
  
-- __string__: str, to drop tashkeel from.
+- __string__: str, the string from which to remove tashkeel.
 
 
 
@@ -346,23 +348,23 @@ buckwalter_transliteration(string, reverse=False)
 ```
 
 
-Back and forth Arabic-Bauckwalter transliteration.
-  Revise [Buckwalter](https://en.wikipedia.org/wiki/Buckwalter_transliteration)
+Transliterate between Arabic and Buckwalter in either direction.
+See [Buckwalter](https://en.wikipedia.org/wiki/Buckwalter_transliteration).
 
  
 __Args__
 
   
-- __string__: to be transliterated.
+- __string__: The string to transliterate.
   
 - __reverse__: Optional boolean. `False` transliterates from Arabic to
- Bauckwalter, `True` transliterates from Bauckwalter to Arabic.
+ Buckwalter. `True` transliterates from Buckwalter to Arabic.
 
  
 __Returns__
 
   
-- __str__: transliterated string.
+- __str__: The transliterated string.
 
 
 

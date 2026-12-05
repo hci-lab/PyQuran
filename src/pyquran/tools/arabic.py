@@ -1,10 +1,10 @@
-"""This module contains Arabic tools for text analysis
+"""This module contains Arabic tools for text analysis.
 """
 
-# Umar; remove this to quran and correct the spelling to `suar_num`
+# Umar, move this to quran and correct the spelling to `suar_num`.
 swar_num = 114
 
-# letters.
+# Letters
 hamza            = u'\u0621'
 hamza_above      = u'\u0654' #
 alef_mad         = u'\u0622'
@@ -49,7 +49,7 @@ alef_wasl        = u'\u0671'
 
 tatweel          = u'\u0640'
 
-# diacritics
+# Diacritics
 fathatan         = u'\u064b'
 dammatan         = u'\u064c'
 kasratan         = u'\u064d'
@@ -59,11 +59,11 @@ kasra            = u'\u0650'
 shadda           = u'\u0651'
 sukun            = u'\u0652'
 
-# small letters
+# Small letters
 small_alef       = u"\u0670"
 small_waw        = u"\u06e5"
 small_yeh        = u"\u06e6"
-#ligatures
+# Ligatures
 lam_alef                     = u'\ufefb'
 lam_alef_hamza_above         = u'\ufef7'
 lam_alef_hamza_below         = u'\ufef9'
@@ -146,7 +146,7 @@ alefat = [
             alef_maksura,
             small_alef,
         ]
-# wihtout dots. Groups
+# Groups without dots
 behLike  = [beh, teh, theh, noon]
 jeemLike = [hah, khah, jeem]
 dalLike  = [dal, thal]
@@ -226,23 +226,23 @@ class Systems:
 # END CLASS
 
 
-# Exporting object
+# Export the object.
 systems = Systems()
 
 
 
 
 """
-    * Some alphabet building tools
+    * Some alphabet-building tools
 """
 def alphabet_excluding(excludedLetters):
-    """returns the alphabet excluding `excludedLetters`.
+    """Return the alphabet excluding `excludedLetters`.
 
     Args:
         excludedLetters: list[Char], letters to be excluded from the alphabet.
 
     Returns:
-        str: alphabet excluding  `excludedLetters`.
+        str: The alphabet excluding `excludedLetters`.
 
     Example:
         ```python
@@ -284,7 +284,7 @@ def alphabet_excluding(excludedLetters):
 
 
 def treat_as_the_same(listOfLetter, letter, text):
-    """convert any letter in the `listOfLetter` to `letter` in the given text
+    """Convert any letter in `listOfLetter` to `letter` in the given text.
 
     Args:
         listOfLetter (['chars'] or str)
@@ -292,7 +292,7 @@ def treat_as_the_same(listOfLetter, letter, text):
         text (str)
 
     Returns:
-        str: a text after changing all the `listOfLetter` to that char `letter`
+        str: The text after replacing all letters in `listOfLetter` with `letter`.
 
     Example:
         print(treat_as_the_same([alef_hamza_above], alef, line))
@@ -303,10 +303,10 @@ def treat_as_the_same(listOfLetter, letter, text):
     pass
 
 def strip_tashkeel(string):
-    """convert any letter in the `listOfLetter` to `letter` in the given text
+    """Convert any letter in `listOfLetter` to `letter` in the given text.
 
     Args:
-        string: str, to drop tashkeel from.
+        string: str, the text from which to remove tashkeel.
 
 
     Example:
@@ -328,8 +328,8 @@ def strip_tashkeel(string):
 
 def factor_shadda_tanwin(string):
     '''
-    * factors shadda to letter with sukun and letter
-    * factors tanwin to ?????????
+    * Factor shadda into a letter with sukun followed by the letter.
+    * Factor tanwin into ?????????
     # Some redundancy is simpler. :"D
     '''
     factoredString = ''

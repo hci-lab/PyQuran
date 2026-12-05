@@ -25,18 +25,18 @@ X
 # Thbeed
 
 * [Features](#features)
-* [Imporatan information](#imporatan-information)
+* [Important information](#important-information)
 * [Usage](#usage)
 * [Functions](#functions)
     * [Access functions](#access-functions)
         [x] DONE
-    * [Manipulate functions](#manipulate-functions)
+    * [Manipulation functions](#manipulation-functions)
         [x] DONE
     * [Analysis functions](#analysis-functions)
         * [count_rasm](#count_rasm)
         * [count_token](#count_token)
         * [frequency_of_character](#frequency_of_character) 
-        * [generate_frequancy_dictionary](#generate_frequancy_dictionary)
+        * [generate_frequency_dictionary](#generate_frequency_dictionary)
         * [sort_dictionary_by_similarity](#sort_dictionary_by_similarity)
         * [check_sura_with_frequency](#check_sura_with_frequency)
         * [generate_latex_table](#generate_latex_table)
@@ -49,29 +49,29 @@ X
 
 # Features
 
-* Access Holy-Quran :
-    - get **Chapter** with/without diacritics.
-    - get **Verse** with/without diacritics.
-    - get **Token** (word).
-    - get **Chapter name** , **Chapter number**.
-    - get **Verses number** in verse.
-* Manipulate with Holy-Quran :
-    - Separate to **letters** with/without diacritics.
-    - Apply your **System** on Quran.
-    - get **Binary representation** of Holy-Quran as 0's , 1's.
-    - Extract **Taskill** from sentence. 
-    - Dealing with linguistic rules like :
-        - Transfer Alef-mad **"آ"** to "أَأْ" 
-    - Convert the **unicode of arabic** text to **buckwalter encoding** and vice versa
-    - Convert Quran to **buckwalter reprsentation** and vice versa. 
-* Analysis Holy-Quran:
-    - get **Frequency Matrix** of letters dependent on Applied _alphabet system_.
-    - get **Frequency dictionary** of tokens.
-    - sort **Frequency dictionary** using similarity threshold.
-* Search in Holy-Quran using :
-    - **Text** and ther is a variety options.
-    - **diacritics pattern**. 
-    - **binary representation pattern** using threshold.
+* Access the Holy Quran:
+    - Get a **chapter** with or without diacritics.
+    - Get a **verse** with or without diacritics.
+    - Get a **token** (word).
+    - Get a **chapter name** and **chapter number**.
+    - Get the **verse count**.
+* Manipulate the text of the Holy Quran:
+    - Separate the text into **letters** with or without diacritics.
+    - Apply your **system** to the Quran.
+    - Get a **binary representation** of the Holy Quran as 0s and 1s.
+    - Extract **tashkeel** from a sentence.
+    - Apply linguistic rules such as the following:
+        - Convert alef-mad **"آ"** to "أَأْ".
+    - Convert **Arabic text in Unicode** to **Buckwalter encoding** and vice versa.
+    - Convert the Quran to **Buckwalter representation** and vice versa.
+* Analyze the Holy Quran:
+    - Get a **frequency matrix** of letters based on the selected _alphabet system_.
+    - Get a **frequency dictionary** of tokens.
+    - Sort a **frequency dictionary** using a similarity threshold.
+* Search the Holy Quran using:
+    - **Text** with a variety of options.
+    - A **pattern of diacritics**.
+    - A **binary pattern** with a threshold.
 
 
 
@@ -81,7 +81,7 @@ X
 
 
 # Functions
-## Manipulate functions:
+## Manipulation functions:
 
 
 
@@ -90,7 +90,7 @@ X
 #### count_rasm
 
 `count_rasm(text, system=None)` returns a matrix with one row per verse and
-one column per letter group. By default each letter has its own column.
+one column per letter group. By default, each letter has its own column.
 
 ```python
 verses = pq.quran.get_sura(108)
@@ -101,8 +101,8 @@ print(counts[:, kaf_column].tolist())  # [2, 1, 1]
 
 #### count_token
 **count_token(text)** 
-- takes **text** (chapter/verse) and returns the number of tokens.
-###### ***note***: the harf ('و') is not calculated as token alone
+- Takes **text** (a chapter or verse) and returns the number of tokens.
+###### ***Note***: The harf ('و') is not counted as a separate token.
 
 ```python
   numberOfToken=pq.count_token(tools.get_sura(110))
@@ -114,17 +114,17 @@ print(counts[:, kaf_column].tolist())  # [2, 1, 1]
 
 #### frequency_of_character 
 **frequency_of_character(characters,verse=None,chapterNum=0,verseNum=0,with_tashkeel=False)**
-- takes **characters** that you need to count , return dictionary that havecounts characters occurrence for verses or with chapter or even all quran and the dictionary contains the key char and values is an occurrence of character .
-- optional opptions: 
-    - **verse** (str): if passed, it will applied to this string only 
-    - **chapterNum** (int) : if passed only, it will applied to this chapter only.
-    - **verseNum** (int) :
-        - if passed only, it will applied to **verseNum** for **all Chapters**.
-        - if passed with **chapterNum**, it will applied to verseNum for **chapterNum**.
+- Takes the **characters** to count in verses, a chapter, or the entire Quran. The returned dictionary maps each character to its number of occurrences.
+- Optional arguments:
+    - **verse** (str): If supplied, count only in this string.
+    - **chapterNum** (int): If supplied alone, count only in this chapter.
+    - **verseNum** (int):
+        - If supplied alone, count in verse **verseNum** of **every chapter**.
+        - If supplied with **chapterNum**, count in verse **verseNum** of chapter **chapterNum**.
     - **with_tashkeel** (bool):
-        - if **True** applied to Quran **with** Tashkieel.
-        - if **False** applied to Quran **without** Tashkieel.
-- Note : if don't pass any  **optional opptions** it will applied to all **Quran**.
+        - If **True**, count in the Quran **with** tashkeel.
+        - If **False**, count in the Quran **without** tashkeel.
+- Note: If you omit all **optional arguments**, the count covers the entire **Quran**.
 
 ```python
   frequencyOfChar =tools.frequency_of_character(['أ','ب'],'قل أعوذ برب الناس',114,1)
@@ -134,9 +134,9 @@ print(counts[:, kaf_column].tolist())  # [2, 1, 1]
 ```
 
 
-#### generate_frequancy_dictionary
+#### generate_frequency_dictionary
 **generate_frequency_dictionary(suraNumber=None)** 
-- takes **suraNumber (optional)** the number of chapter and it returns the dictionary of  words contains the **word** as key and its **frequency** as value and if not pass **suraNumber** it will applied to **all-Quran**.
+- Takes an optional **suraNumber**, the chapter number, and returns a dictionary with each **word** as a key and its **frequency** as the value. If you omit **suraNumber**, the count covers the **entire Quran**.
 
 ```python
   dictionaryFrequency = pq.generate_frequency_dictionary(114)
@@ -148,7 +148,7 @@ print(counts[:, kaf_column].tolist())  # [2, 1, 1]
 
 #### sort_dictionary_by_similarity
 **sort_dictionary_by_similarity(frequency_dictionary,threshold=0.8)**
-- using to **cluster words  by using similarity** and sort every bunch of word  by most common and sort bunches descending in the same time takes the frequency dictionary generated using [generate_frequency_dictionary](#generate_frequency_dictionary) function. This function takes dictionary of frequencies and **threshold (optional)** to specify **the degree of similarity** 
+- Takes the frequency dictionary generated by [generate_frequency_dictionary](#generate_frequency_dictionary). It **groups words by similarity**, sorts the words in each group by frequency (most common first), and sorts the groups in descending order. The optional **threshold** specifies **the degree of similarity**.
  
 ```python
   sortedDictionary = pq.sort_dictionary_by_similarity(dictionaryFrequency)
@@ -172,7 +172,7 @@ Returns `True` when the dictionary contains exactly the words returned by
 
 #### generate_latex_table
 **generate_latex_table(dictionary,filename,location=".")**
-- generates latex code of table of frequency it takes dictionary frequency ,it takes **dictionary** (frequency dictionary) , **filename** and **location** (location to save) , the default location is same directory by symbol '.', then it returns **True** if the operation of generation completed successfully **False** if something wrong 
+- Generates LaTeX code for a frequency table. It takes a frequency **dictionary**, a **filename**, and a **location** where the file will be saved. The default location is the current directory ('.'). It returns **True** if the table was generated successfully and **False** if something went wrong.
 
 ```python
   latexTable = pq.generate_latex_table(dictionaryFrequency,'any_file_name')
@@ -186,37 +186,37 @@ Returns `True` when the dictionary contains exactly the words returned by
 
 #### search_sequence
 **search_sequence(sequancesList,verse=None,chapterNum=0,verseNum=0,mode=3)**
-- take list of sequances and return matched sequance, it search in verse ot chapter or All Quran,
-    - it return for every match :
-         - matched sequance 
-         - chapter number of occurrence
-         - token number if word and 0 if sentence
+- Takes a list of sequences and returns the matches found in a verse, a chapter, or the entire Quran.
+    - For each match, it returns:
+         - The matched sequence.
+         - The number of the chapter in which it occurs.
+         - The token number for a word, or 0 for a sentence.
         
-    - Note :
-         - if found verse != None it will use it en search .    
-         - if no verse and found chapterNum and verseNum it will use this verse and use it to search.
-         - if no verse and no verseNum and found chapterNum it will search in chapter.
-         - if no verse and no chapterNum and no verseNum it will search in All Quran.
+    - Note:
+         - If verse != None, search that verse.
+         - If verse is omitted and chapterNum and verseNum are supplied, search the specified verse.
+         - If verse and verseNum are omitted and chapterNum is supplied, search that chapter.
+         - If verse, chapterNum, and verseNum are all omitted, search the entire Quran.
         
-    - it has many modes:
-        1. search with decorated sequance (with tashkeel), and return matched sequance with decorates (with tashkil).
-        2. search without decorated sequance (without tashkeel), and return matched sequance without decorates (without tashkil).
-        3. search without decorated sequance (without tashkeel), and return matched sequance with decorates (with tashkil).
+    - Search modes:
+        1. Search for a sequence with tashkeel and return the match with tashkeel.
+        2. Search for a sequence without tashkeel and return the match without tashkeel.
+        3. Search for a sequence without tashkeel and return the match with tashkeel.
             
         
-    - optional opptions: 
-        - **verse** (str): if passed, it will applied to this string only 
-        - **chapterNum** (int) : if passed only, it will applied to this chapter only.
-        - **verseNum** (int) :
-            - if passed only, it will applied to **verseNum** for **all Chapters**.
-            - if passed with **chapterNum**, it will applied to verseNum for **chapterNum**.
+    - Optional arguments:
+        - **verse** (str): If supplied, search only this string.
+        - **chapterNum** (int): If supplied alone, search only this chapter.
+        - **verseNum** (int):
+            - If supplied alone, search verse **verseNum** in **every chapter**.
+            - If supplied with **chapterNum**, search verse **verseNum** in chapter **chapterNum**.
         - **with_tashkeel** (bool):
-            - if **True** applied to Quran **with** Tashkieel.
-            - if **False** applied to Quran **without** Tashkieel.
-            - mode (int): this mode that you need to use and default mode 3
+            - If **True**, search the Quran **with** tashkeel.
+            - If **False**, search the Quran **without** tashkeel.
+            - mode (int): The search mode. Defaults to 3.
             
-    - Note : if don't pass any  **optional opptions** it will applied to all **Quran**.
-    - Returns: dict() : key is sequances and value is a list of matched_sequance and their positions
+    - Note: If you omit all **optional arguments**, the search covers the entire **Quran**.
+    - Returns a dict() in which each key is a sequence and its value is a list of matched sequences and their positions.
 
 ```python
   matchedKeyword = pq.search_sequence(['قل أعوذ برب'])
@@ -228,7 +228,7 @@ Returns `True` when the dictionary contains exactly the words returned by
 
 #### search_string_with_tashkeel
 **search_string_with_tashkeel(sentence,tashkeel_pattern)**
-- takes an **sentence** and **tashkeel_pattern** (composed of 0's , 1's) and it returns the locations that matched the pattern of diacrictics start index **inclusive** and end index **exculsive** and return empty list if not found.
+- Takes a **sentence** and a **tashkeel_pattern** (composed of 0s and 1s) and returns the positions that match the diacritic pattern. The start index is **inclusive** and the end index is **exclusive**. It returns an empty list if there are no matches.
 
 ```python
 
@@ -243,17 +243,17 @@ Returns `True` when the dictionary contains exactly the words returned by
 
 #### search_with_pattern 
 **search_with_pattern(pattern,sentence=None,verseNum=None,chapterNum=None,threshold=1)**
-- this function use to search in 0's,1's pattern and return matched words from sentence pattern dependent on the    threshold, it takes a **patter** that you need to looking for , and **sentence (optional)** (sentence where will   search), **chapterNum (opetional)** and **verseNum (opetional)** and return list of matched words and sentences. 
+- Searches the sentence’s pattern of 0s and 1s using the given threshold and returns the words covered by each match. It takes the **pattern** to look for, the optional **sentence** to search, and the optional **chapterNum** and **verseNum**. It returns a list of matching words and sentences.
 
-    - Cases: 
-        1. if pass sentece only or with another args 
-           it will search in sentece only.
-        2. if not passed sentence and passed verseNum and chapterNum,
-           it will search in this verseNum that exist in chapterNum only.
-        3. if not passed sentence,verseNum and passed chapterNum only,
-           it will search in this specific chapter only
+    - Cases:
+        1. If you supply sentence, either alone or with other arguments,
+           the function searches only that sentence.
+        2. If you omit sentence and supply verseNum and chapterNum,
+           the function searches only verse verseNum in chapter chapterNum.
+        3. If you omit sentence and verseNum and supply only chapterNum,
+           the function searches only that chapter.
     
-      * Note : it's takes time dependent on your threshold and size of chapter, so it's not support to search on All-Quran becouse it take very long time more than 11 min.
+      * Note: Search time depends on the threshold and the size of the chapter. Searching the entire Quran is unsupported because it takes more than 11 minutes.
 
 ```python
 

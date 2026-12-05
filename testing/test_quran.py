@@ -1,4 +1,4 @@
-"""unittest module for quran.py
+"""The unittest module for quran.py.
 """
 import unittest
 

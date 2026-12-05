@@ -1,4 +1,4 @@
-"""unittest module for searchHelper.py
+"""The unittest module for searchHelper.py.
 """
 import unittest
 
