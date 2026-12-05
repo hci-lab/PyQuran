@@ -21,7 +21,7 @@
         * [buckwalter_transliteration](#buckwalter_transliteration)
         * [extract_tashkeel](#extract_tashkeel)
     * [Analysis functions](#analysis-functions)
-        * [count_shape](#count_shape)
+        * [count_rasm](#count_rasm)
         * [count_token](#count_token)
         * [frequency_of_character](#frequency_of_character) 
         * [generate_frequancy_dictionary](#generate_frequancy_dictionary)
@@ -279,18 +279,16 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 ## Analysis functions:
 
-#### count_shape 
-**count_shape(text, system=None)**
-- takes **text** (chapter/verse), **system (optional)** it's the shape of character as example [[bah,gem]] and return a **n*p matrix** where **n** number of verses and **p** number of collections in system and if not pass system it will apply the defualt.  
+#### count_rasm
+
+`count_rasm(text, system=None)` returns a matrix with one row per verse and
+one column per letter group. By default each letter has its own column.
 
 ```python
-  newSystem=[[beh, teh, theh], [jeem, hah, khah]]
-  alphabetAsOneShape =pq.count_shape(get_sura(110), newSystem)
-  print(alphabetAsOneShape)
-
-  >>> [[1 2 1 0 0 0 1 0 4 0 0 1 1 0 0 0 1 0 0 0 0 0 1 0 0 3 0 1 1 1 0 0]
-       [1 2 0 0 2 0 0 0 5 0 2 0 1 0 1 0 0 0 0 0 0 0 2 0 0 4 0 3 1 3 1 3]
-       [6 2 0 0 0 0 1 0 4 0 1 0 2 0 2 0 0 0 0 0 0 1 2 0 2 0 1 2 2 2 0 0]]
+verses = pq.quran.get_sura(108)
+counts = pq.count_rasm(verses)
+kaf_column = pq.check_system([]).index(["ك"])
+print(counts[:, kaf_column].tolist())  # [2, 1, 1]
 ```
 
 #### count_token
@@ -353,7 +351,8 @@ system = [['ت','ب'], systems.hamazatSystem]
 
 #### check_sura_with_frequency
 **check_sura_with_frequency(sura_num,freq_dec)**
-- function checks if frequency dictionary of **specific chapter** is compatible with **original chapter** in quran, it takes **sura_num** (chapter number) and **freq_dec** (frequency dictionary) and return **True** if compatible and **False** in not.
+Returns `True` when the dictionary contains exactly the words returned by
+`generate_frequency_dictionary(sura_num)` with their correct counts.
 
 ```python
   dictionaryFrequency = pq.generate_frequency_dictionary(111)

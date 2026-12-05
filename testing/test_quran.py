@@ -63,6 +63,27 @@ class Testing_quran(unittest.TestCase):
         aya = 'الحمد لله رب العلمين'
         self.assertEqual(fetch_aya(1, 2), aya)
 
+    def test_invalid_chapter_numbers(self):
+        for chapter in (0, -1, 115, True, '1'):
+            with self.subTest(chapter=chapter):
+                with self.assertRaises(ValueError):
+                    get_sura(chapter)
+                with self.assertRaises(ValueError):
+                    get_sura_name(chapter)
+                with self.assertRaises(ValueError):
+                    fetch_aya(chapter, 1)
+                self.assertEqual(get_verse(chapter, 1), '')
+        self.assertEqual(get_sura_name(114), get_sura_name()[-1])
+
+    def test_invalid_verses_and_last_valid_verse(self):
+        for verse in (0, -1, 8, True, '1'):
+            with self.subTest(verse=verse):
+                with self.assertRaises(ValueError):
+                    fetch_aya(1, verse)
+                self.assertEqual(get_verse(1, verse), '')
+        self.assertEqual(fetch_aya(1, 7), get_sura(1)[-1])
+        self.assertEqual(get_verse(114, 6), get_sura(114)[-1])
+
 
 
 

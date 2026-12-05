@@ -127,7 +127,7 @@ def hellper_search_function(verse,sequance,verseNum,chapterNum,mode3):
         verse = strip_tashkeel(verse)
     tashkeel_ = "|".join([fatha,fathatan,damma,dammatan
                           ,kasra,kasratan,shadda,sukun])
-    pattern = r"((\w|["+tashkeel_+"]*)*"+str(sequance)+"(\w|["+tashkeel_+"]*)*)"
+    pattern = r"((\w|["+tashkeel_+"]*)*"+str(sequance)+r"(\w|["+tashkeel_+"]*)*)"
     
     # Phrase matches have position zero. In mode 3 return the original spelling.
     results = []
@@ -163,6 +163,9 @@ def hellper_pre_search_sequance(sequance,verse=None,chapterNum=0,
 
           * if found chapterNum and verseNum and no verse it will search
             in verse.
+
+          * if only verseNum is supplied, search that verse in every chapter
+            that contains it.
           
         Args:
             verse (str): it's a verse where function search
@@ -191,36 +194,18 @@ def hellper_pre_search_sequance(sequance,verse=None,chapterNum=0,
     if not with_tashkeel:
         sequance = strip_tashkeel(sequance)
     
-    #search in verse that enterd 
-    if verse != None:
+    if verse is not None:
         return hellper_search_function(verse,sequance,verseNum,chapterNum,mode3)
-    else:
-        #chech if specific chapter  
-        if chapterNum!=0:
-            #check if specific verse
-            if verseNum!=0:
-                verse = quran.get_verse(chapterNum,verseNum,with_tashkeel)
-                return hellper_search_function(verse,sequance,
-                                               verseNum,
-                                               chapterNum,
-                                               mode3)
-            else:
-                #search in Chapter
-                verses = quran.get_sura(chapterNum,with_tashkeel)
-                return sum([hellper_search_function(v,sequance,
-                                                    num+1,chapterNum,
-                                                    mode3) 
-                            for num,v in enumerate(verses)], [])
-        else:
-            #search in all Quran
-            final_list = []
-            for i in range(swar_num):
-                verses = quran.get_sura(i+1,with_tashkeel)
-                final_list += sum([hellper_search_function(v,sequance,
-                                                           num+1,i+1,
-                                                           mode3) 
-                                   for num,v in enumerate(verses)], [])
-            return final_list
+
+    chapters = [chapterNum] if chapterNum else range(1, swar_num + 1)
+    matches = []
+    for chapter in chapters:
+        verses = quran.get_sura(chapter, with_tashkeel)
+        if verseNum:
+            verses = verses[verseNum - 1:verseNum]
+        for number, text in enumerate(verses, start=verseNum or 1):
+            matches.extend(hellper_search_function(text, sequance, number, chapter, mode3))
+    return matches
     
 
 def hellper_frequency_of_chars_in_verse(verse,charaters):

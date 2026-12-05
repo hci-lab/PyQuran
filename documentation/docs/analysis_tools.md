@@ -255,20 +255,8 @@ check_sura_with_frequency(sura_num, freq_dec)
 ```
 
 
-this function check if frequency dictionary of specific sura is
-compatible with original sura in shapes count
-
-
-__Args__
-
-suraNumber (int): sura number
-
-
-__Returns__
-
- 
-- __Boolean__: True :- if compatible
-	 Flase :- if not
+Returns `True` when the dictionary contains exactly the words returned by
+`generate_frequency_dictionary(sura_num)` with their correct counts.
 
 __Example__
 
