@@ -161,6 +161,141 @@ class Testing_pyquran(unittest.TestCase):
         self.assertEqual(result,real)
 
 
+    def test_search_substring_with_combining_hamza_in_72_2(self):
+        for mode, query, expected in (
+            (1, 'من', []),
+            (1, 'مَنّ', [('فََٔامَنَّا', 4, 2, 72)]),
+            (2, 'من', [('فٔامنا', 4, 2, 72)]),
+            (3, 'من', [('فََٔامَنَّا', 4, 2, 72)]),
+        ):
+            with self.subTest(mode=mode, query=query):
+                result = pyquran.search_sequence(
+                    [query], chapterNum=72, verseNum=2, mode=mode
+                )
+                self.assertEqual(result, {query: expected})
+
+    def test_search_substring_reports_each_matching_word_once(self):
+        result = pyquran.search_sequence(['من'], verse='من فٔامنا منمن من', mode=2)
+        self.assertEqual(result, {'من': [('من', 1), ('فٔامنا', 2), ('منمن', 3), ('من', 4)]})
+
+    def test_search_start_anchor_matches_only_the_verse_start(self):
+        for mode, query, expected_word in (
+            (1, '^قُلْ', 'قُلْ'),
+            (2, '^قل', 'قل'),
+            (3, '^قل', 'قُلْ'),
+        ):
+            with self.subTest(mode=mode):
+                middle = '^اللَّهُ' if mode == 1 else '^الله'
+                result = pyquran.search_sequence(
+                    [query, middle], chapterNum=112, verseNum=1, mode=mode
+                )
+                self.assertEqual(result, {query: [(expected_word, 1, 1, 112)], middle: []})
+
+    def test_search_end_anchor_matches_only_the_verse_end(self):
+        for mode, query, expected_word in (
+            (1, 'أَحَدٌ$', 'أَحَدٌ'),
+            (2, 'أحد$', 'أحد'),
+            (3, 'أحد$', 'أَحَدٌ'),
+        ):
+            with self.subTest(mode=mode):
+                middle = 'اللَّهُ$' if mode == 1 else 'الله$'
+                result = pyquran.search_sequence(
+                    [query, middle], chapterNum=112, verseNum=1, mode=mode
+                )
+                self.assertEqual(result, {query: [(expected_word, 4, 1, 112)], middle: []})
+
+    def test_search_grouped_anchors_with_repeated_words(self):
+        query = '(?:^من|من$)'
+        result = pyquran.search_sequence([query], verse='مَنْ مَنَّ مَنٌّ', mode=3)
+        self.assertEqual(result, {query: [('مَنْ', 1), ('مَنٌّ', 3)]})
+
+    def test_search_lookahead_after_first_word_in_112_1(self):
+        for mode, query, expected in (
+            (1, r'^قُلْ(?=\s)', 'قُلْ'),
+            (2, r'^قل(?=\s)', 'قل'),
+            (3, r'^قل(?=\s)', 'قُلْ'),
+        ):
+            with self.subTest(mode=mode):
+                result = pyquran.search_sequence([query], chapterNum=112, verseNum=1, mode=mode)
+                self.assertEqual(result, {query: [(expected, 1, 1, 112)]})
+
+    def test_search_lookbehind_before_last_word_in_112_1(self):
+        for mode, query, expected in (
+            (1, r'(?<=\s)أَحَدٌ$', 'أَحَدٌ'),
+            (2, r'(?<=\s)أحد$', 'أحد'),
+            (3, r'(?<=\s)أحد$', 'أَحَدٌ'),
+        ):
+            with self.subTest(mode=mode):
+                result = pyquran.search_sequence([query], chapterNum=112, verseNum=1, mode=mode)
+                self.assertEqual(result, {query: [(expected, 4, 1, 112)]})
+
+    def test_search_wildcard_stays_in_word_while_lookahead_sees_separator(self):
+        query = r'(?i)(a)\1.*(?=\s)'
+        across_words = r'^aA.*b$'
+        result = pyquran.search_sequence([query, across_words], verse='aA aa b', mode=2)
+        self.assertEqual(result, {query: [('aA', 1), ('aa', 2)], across_words: []})
+
+    def test_search_final_word_and_phrase_before_saktah(self):
+        for chapter, verse, position, plain, vocalized in (
+            (18, 1, 11, 'له عوجا', 'لَّهُ عِوَجَا'),
+            (69, 28, 4, 'عنى ماليه', 'عَنِّى مَالِيَهْ'),
+        ):
+            for mode, query, expected in (
+                (1, vocalized, vocalized), (2, plain, plain), (3, plain, vocalized),
+            ):
+                with self.subTest(chapter=chapter, verse=verse, mode=mode):
+                    word_query = query.split()[-1] + '$'
+                    phrase_query = query + '$'
+                    result = pyquran.search_sequence(
+                        [word_query, phrase_query], chapterNum=chapter, verseNum=verse, mode=mode
+                    )
+                    self.assertEqual(result, {
+                        word_query: [(expected.split()[-1], position, verse, chapter)],
+                        phrase_query: [(expected, 0, verse, chapter)],
+                    })
+
+    def test_search_anchors_with_wildcards_and_literal_symbols(self):
+        queries = ['^.*', '.*$', '[^x]+', r'\^', '[$]']
+        result = pyquran.search_sequence(queries, verse='من ^$ من', mode=2)
+        self.assertEqual(result, {
+            '^.*': [('من', 1)],
+            '.*$': [('من', 3)],
+            '[^x]+': [('من', 1), ('^$', 2), ('من', 3)],
+            r'\^': [('^$', 2)],
+            '[$]': [('^$', 2)],
+        })
+
+    def test_search_anchors_respect_surrounding_whitespace(self):
+        queries = ['^من', 'من$']
+        self.assertEqual(pyquran.search_sequence(queries, verse=' من ', mode=2),
+                         {'^من': [], 'من$': []})
+        self.assertEqual(pyquran.search_sequence(queries, verse='من\n', mode=2),
+                         {'^من': [('من', 1)], 'من$': [('من', 1)]})
+
+    def test_mode3_phrase_anchors_preserve_verse_whitespace(self):
+        query = '^من من$'
+        for verse in (' من من ', ' من من', 'من من ', 'من  من', 'من\tمن'):
+            with self.subTest(verse=verse):
+                self.assertEqual(pyquran.search_sequence([query], verse=verse, mode=3),
+                                 {query: []})
+        self.assertEqual(pyquran.search_sequence([query], verse='مِنْ مَنْ', mode=3),
+                         {query: [('مِنْ مَنْ', 0)]})
+
+    def test_mode3_phrase_returns_original_words_and_separators(self):
+        query = r'من\s* من'
+        verse = '  مِنْ  مَنْ\nمَنَّ\t مَنٌّ '
+        self.assertEqual(pyquran.search_sequence([query], verse=verse, mode=3),
+                         {query: [('مِنْ  مَنْ', 0), ('مَنَّ\t مَنٌّ', 0)]})
+
+        # The phrase ends inside a word that contains a combining hamza.
+        self.assertEqual(pyquran.search_sequence(['من ف'], verse=' مِنْ فََٔامَنَّا ', mode=3),
+                         {'من ف': [('مِنْ فََٔامَنَّا', 0)]})
+
+    def test_mode3_phrase_returns_no_extra_word_at_an_empty_match(self):
+        query = '(?<=من من)'
+        self.assertEqual(pyquran.search_sequence([query], verse='مِنْ مَنْ', mode=3),
+                         {query: [('مَنْ', 0)]})
+
     def test_search_with_pattern(self):
         result = pyquran.search_with_pattern(pattern="01101011000101",chapterNum=2)
         real=['ءَامِنُوا كَمَا ءَامَنَ النَّاسُ', 'وَلَتَجِدَنَّهُمْ أَحْرَصَ النَّاسِ', 'بِالْمَعْرُوفِ حَقًّا عَلَى الْمُتَّقِينَ', 'بِالْمَعْرُوفِ حَقًّا عَلَى الْمُحْسِنِينَ', 'لِلتَّقْوَى وَلَا تَنسَوُا الْفَضْلَ']

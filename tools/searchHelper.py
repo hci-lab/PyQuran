@@ -2,6 +2,7 @@
 """
 
 from arabic import *
+from functools import lru_cache
 import re
 from pyarabic.araby import strip_tashkeel, strip_tatweel
 import quran
@@ -68,95 +69,81 @@ def hellper_get_sequance_positions(verse,sequance):
 
 
 
+@lru_cache(maxsize=128)
+def _bounded_word_query(query, suffix_length):
+    """Let the regex backtrack until it leaves the entire verse suffix unconsumed."""
+    # Global inline flags must precede a noncapturing group. The compiled query
+    # already carries those flags, so skip any leading flag declarations and comments.
+    prefix = re.match(r'(?:\(\?[aiLmsux]+\)|\(\?#(?:\\.|[^)\\])*\))*', query.pattern)
+    body = query.pattern[prefix.end():]
+    if query.flags & re.VERBOSE:
+        body += '\n'  # Terminate a trailing regex comment before closing the group.
+    suffix_guard = r'(?=(?s:.{%d}))' % suffix_length
+    return re.compile(f'(?:{body})' + suffix_guard, query.flags)
+
+
+def _phrase_source_spans(verse):
+    """Map each searchable character to its original word or whitespace character."""
+    spans = []
+    for part in re.finditer(r'\S+|\s', verse):
+        spans.extend([part.span()] * len(strip_tashkeel(part.group())))
+    return spans
+
+
 def hellper_search_function(verse,sequance,verseNum,chapterNum,mode3):
-    
-    #split verse  to tokens
-    tokens = re.split(r' ',verse)
-    
+    location = (verseNum, chapterNum) if chapterNum else ()
+    if not sequance:
+        return []
+
+    if len(sequance.split()) == 1:
+        query = re.compile(sequance)
+        text = strip_tashkeel(verse) if mode3 else verse
+        removed_marks = 0
+        match = None
+        results = []
+        for position, word in enumerate(re.finditer(r'\S+', verse), start=1):
+            token = word.group()
+            start = word.start() - removed_marks
+            if mode3:
+                removed_marks += len(token) - len(strip_tashkeel(token))
+            end = word.end() - removed_marks
+
+            # Search the whole verse so assertions can inspect either side of the word.
+            if match is None or match.start() < start:
+                match = query.search(text, start)
+                if match is None:
+                    break
+            if match.start() > end:
+                continue
+            if match.end() > end:
+                bounded = _bounded_word_query(query, len(text) - end)
+                if not any(bounded.match(text, offset) for offset in range(match.start(), end + 1)):
+                    continue
+            results.append((token, position) + location)
+        return results
+
+    original_verse = verse
     if mode3:
         verse = strip_tashkeel(verse)
     tashkeel_ = "|".join([fatha,fathatan,damma,dammatan
                           ,kasra,kasratan,shadda,sukun])
     pattern = r"((\w|["+tashkeel_+"]*)*"+str(sequance)+"(\w|["+tashkeel_+"]*)*)"
     
-    #get match_sequance
-    matches = re.findall(pattern,verse)
-    matches = [j.strip() for i in matches for j in i if j !='']
-    #check if found or not
-    if len(matches)!=0:
-        try:
-            new_tokens = verse.split()
-            positions = dict()
-            #get position of occuerance
-            lst = []
-            if len(sequance.split())>1:
-                for tok in matches:
-                    positions[tok] = (0,hellper_get_sequance_positions(
-                                      verse,tok))
-            else:
-                for tok in matches:
-                    if verse.count(tok) > 1:
-                        ls = [i for i,x in enumerate(new_tokens) if x == tok]
-                        positions[tok] = (0,ls)
-                    else:
-                        positions[tok] = (0,[new_tokens.index(tok)])
-                        
-            if chapterNum!=0 and len(sequance.split())==1:
-                for token in matches:
-                    loc,ls = positions[token]
-                    index = int(ls[loc])
-                    positions[token] = (loc+1,ls)
-                    #check if exist the same token many time
-                    lst.append((tokens[index],
-                                index+1,
-                                verseNum,
-                                chapterNum))
-                #if matched sequance token 
-                return lst   
-        except:
-            pass
-            
-        if len(sequance.split())==1:
-                #if matched sequance token
-                for token in matches:
-                    loc,ls = positions[token]
-                    index = int(ls[loc])
-                    positions[token] = (loc+1,ls)
-                    #check if exist the same token many time
-                    lst.append((tokens[index],
-                                    index+1))
-                #if matched sequance token 
-                return lst
-        else:
-            #check if mode3 False
-            if not mode3:
-                if chapterNum!=0:
-                    #if match sequance sentence
-                    return [(token,0,verseNum,chapterNum) for token in matches]
-                else:
-                    #if match sequance sentence
-                    return [(token,0) for token in matches]
-            else:
-                lst = []                
-                #if match sequance sentence
-                for token in matches:
-                    new_token = []
-                    loc,ls = positions[token]
-                    index = int(ls[loc])
-                    positions[token] = (loc+1,ls)
-                    new_token = " ".join([str(tokens[index-
-                                          len(sequance.split())+i*1+1]) 
-                                          for i in range(len(token.split()))])
-                    if chapterNum!=0:
-                        lst.append((new_token,0,verseNum,chapterNum))
-                    else:
-                        lst.append((new_token,0))
-                return lst 
-    return []
-
-
-
-
+    # Phrase matches have position zero. In mode 3 return the original spelling.
+    results = []
+    source_spans = None
+    for match in re.finditer(pattern, verse):
+        phrase = match.group()
+        if mode3:
+            if not phrase:
+                continue  # A zero-width match has no source words to return.
+            if source_spans is None:
+                source_spans = _phrase_source_spans(original_verse)
+            start = source_spans[match.start()][0]
+            end = source_spans[match.end() - 1][1]
+            phrase = original_verse[start:end]
+        results.append((phrase, 0) + location)
+    return results
 
 
 def hellper_pre_search_sequance(sequance,verse=None,chapterNum=0,

@@ -22,6 +22,15 @@ from quran import *
 
 class Testing_quran(unittest.TestCase):
 
+    def test_verse_ends_at_last_word_after_filtering_saktah(self):
+        for chapter, verse, plain, vocalized in (
+            (18, 1, 'عوجا', 'عِوَجَا'),
+            (69, 28, 'ماليه', 'مَالِيَهْ'),
+        ):
+            for with_tashkeel, ending in ((False, plain), (True, vocalized)):
+                with self.subTest(chapter=chapter, verse=verse, with_tashkeel=with_tashkeel):
+                    self.assertTrue(get_verse(chapter, verse, with_tashkeel).endswith(ending))
+
     def test_get_sura(self):
         self.assertEqual(len(get_sura(1)), 7)
         self.assertEqual(len(get_sura(2)), 286)

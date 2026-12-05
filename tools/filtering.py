@@ -126,6 +126,9 @@ def recitation_symbols_filter(string, symbols=recitationSymbols):
         elif symbol == hamza_above:
             continue
         elif symbol in remove_no_tashkeel_after:
+            if symbol == small_high_seen and string.endswith(symbol):
+                # Tanzil separates a verse-final saktah from the last word with a space.
+                string = string.rstrip(' ' + symbol)
             string = string.replace(symbol, '')
         else:
             for pat in patterns_list:
