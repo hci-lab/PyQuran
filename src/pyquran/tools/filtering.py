@@ -2,9 +2,9 @@
     reference: en.wikipedia.org/wiki/Arabic_script_in_Unicode
 '''
 
-import arabic
-import error
 import re
+
+from . import arabic, error
 
 hamza_above     = '\u0654' # u'\u0654'
 small_high_meem = '\u06e2'

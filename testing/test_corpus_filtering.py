@@ -1,11 +1,7 @@
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.append(str(Path(__file__).resolve().parents[1] / 'core'))
 import pyquran
-import filtering
-import quran
+from pyquran.tools import filtering, quran
 
 
 class TestCorpusFiltering(unittest.TestCase):

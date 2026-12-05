@@ -1,11 +1,11 @@
 """searchHelper: contains helper functions for searching.
 """
 
-from arabic import *
+from .arabic import *
 from functools import lru_cache
 import re
 from pyarabic.araby import strip_tashkeel, strip_tatweel
-import quran
+from . import quran
 
 
 def count_spaces_before_index(string, index):

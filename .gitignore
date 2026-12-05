@@ -13,3 +13,9 @@ core/.pyquran.py.swp
 *.txt
 *.ipyb
 *.ipynb
+
+# Build artifacts
+*.egg-info/
+build/
+dist/
+.venv/

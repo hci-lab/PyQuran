@@ -2,7 +2,7 @@
 '''
 
 
-from arabic import *
+from .arabic import *
 from itertools import chain
 
 def searcher(system, ch):
