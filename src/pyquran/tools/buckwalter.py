@@ -1,6 +1,6 @@
 '''
- Declare a dictionary with Buckwalter's ASCII symbols as the keys, and
- their unicode equivalents as values. 
+ Declare a dictionary with Buckwalter's ASCII symbols as keys and
+ their Unicode equivalents as values.
 '''
  
 buck2uni = {

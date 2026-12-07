@@ -1,11 +1,11 @@
 ## Importing PyQuran
-Note that PyQuran is imported by a **lowercase name**.
+Import PyQuran using its **lowercase name**.
 
 ```python
 import pyquran as q
 ```
 
-- Quran retrieving tools are in `q.quran`. 
+- Tools for retrieving Quran text are in `q.quran`.
 
 ### get_sura
 
@@ -15,30 +15,28 @@ get_sura(sura_number, with_tashkeel=False, basmalah=False)
 ```
 
 
-returns a sura as a list of verses.
+Return a sura as a list of verses.
 
 
 __Args__
 
  
-- __sura_number__: 1 <= Integer <= 114, the ordered number of sura in Mushaf.
+- __sura_number__: The sura's position in the Mushaf, an integer from 1 to 114.
  
-- __with_tashkeel__: Boolean, if true return sura with tashkeel else return
-	   without.
+- __with_tashkeel__: Boolean. If true, return the sura with tashkeel. Otherwise, return it without tashkeel.
  
-- __basmalah__: Boolean, adding basmalah as aya.
+- __basmalah__: A Boolean indicating whether to add the basmalah as an aya.
 
 __Returns__
 
   
-- __[str]__: a list of sura's ayat.
+- __[str]__: A list of the sura's ayat.
 
 
 __Note__
 
-Index statrts at zero.
-So if the order number of an aya is x, then it's at (x-1) in the returned
-list.
+The index starts at zero, so aya number x is at index (x-1) in the
+returned list.
 
 
 __Example__
@@ -60,24 +58,23 @@ get_verse(sura_number, verse_number, with_tashkeel=False)
 
 
 
-get specific verse form specific chapter
+Get a specific verse from a specific chapter.
 
 
 __Args__
 
  
-- __sura_number__: 1 <= Integer <= 114, the ordered number of sura in Mushaf.
+- __sura_number__: The sura's position in the Mushaf, an integer from 1 to 114.
  
-- __verse_number__: Integer > 0,  number of verse.
+- __verse_number__: The verse number, an integer greater than zero.
  
-- __with_tashkeel__: Boolean, if true return sura with tashkeel else return
-		   without.
+- __with_tashkeel__: Boolean. If true, return the sura with tashkeel. Otherwise, return it without tashkeel.
 
 
 __Returns__
 
  
-- __str__:  a verse.
+- __str__: A verse.
 
 
 __Example__
@@ -102,17 +99,17 @@ get_sura_number(sura_name)
 
 __Args__
 
-sura_name (str) : string represents the sura name.
+sura_name (str): A string representing the sura name.
 
 __Returns__
 
  
-- __int__: the sura number which name is sura_name.
+- __int__: The number of the sura named sura_name.
 
 __Note__
 
-Do not forget that the index of the returned list starts at zero.
-So if the order Sura number is x, then it's at (x-1) in the list.
+The index of the returned list starts at zero, so sura number x is
+at index (x-1) in the list.
 
 
 __Example__
@@ -133,22 +130,22 @@ get_sura_name(sura_number=None)
 ```
 
 
-Returns the name of `sura_number`. If `sura_number=None` a list of all
-sura's names is retunred.
+Return the name of the sura numbered `sura_number`. If `sura_number=None`,
+return a list of all sura names.
 
 
 __Args__
 
  
-- __sura_number__: Optional, 1 <= Integer <= 114, the ordered number of sura in Mushaf.
+- __sura_number__: Optional. The sura's position in the Mushaf, an integer from 1 to 114.
 
 
 __Returns__
 
  
-- __str__: the sura name which number is sura_number.
+- __str__: The name of the sura numbered sura_number.
  
-- __[srt]__: list of all suras' names (if the sura_number parameter is None).
+- __[str]__: A list of all sura names if the sura_number parameter is None.
 
 
 __Example__

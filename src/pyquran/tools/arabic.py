@@ -1,10 +1,11 @@
-"""This module contains Arabic tools for text analysis
+"""This module contains Arabic tools for text analysis.
 """
+import re
 
-# Umar; remove this to quran and correct the spelling to `suar_num`
+# Umar, move this to quran and correct the spelling to `suar_num`.
 swar_num = 114
 
-# letters.
+# Letters
 hamza            = u'\u0621'
 hamza_above      = u'\u0654' #
 alef_mad         = u'\u0622'
@@ -49,7 +50,7 @@ alef_wasl        = u'\u0671'
 
 tatweel          = u'\u0640'
 
-# diacritics
+# Diacritics
 fathatan         = u'\u064b'
 dammatan         = u'\u064c'
 kasratan         = u'\u064d'
@@ -59,11 +60,11 @@ kasra            = u'\u0650'
 shadda           = u'\u0651'
 sukun            = u'\u0652'
 
-# small letters
+# Small letters
 small_alef       = u"\u0670"
 small_waw        = u"\u06e5"
 small_yeh        = u"\u06e6"
-#ligatures
+# Ligatures
 lam_alef                     = u'\ufefb'
 lam_alef_hamza_above         = u'\ufef7'
 lam_alef_hamza_below         = u'\ufef9'
@@ -146,7 +147,7 @@ alefat = [
             alef_maksura,
             small_alef,
         ]
-# wihtout dots. Groups
+# Groups without dots
 behLike  = [beh, teh, theh, noon]
 jeemLike = [hah, khah, jeem]
 dalLike  = [dal, thal]
@@ -226,29 +227,28 @@ class Systems:
 # END CLASS
 
 
-# Exporting object
+# Export the object.
 systems = Systems()
 
 
 
 
 """
-    * Some alphabet building tools
+    * Some alphabet-building tools
 """
 def alphabet_excluding(excludedLetters):
-    """returns the alphabet excluding `excludedLetters`.
+    """Return the alphabet excluding `excludedLetters`.
 
     Args:
         excludedLetters: list[Char], letters to be excluded from the alphabet.
 
     Returns:
-        str: alphabet excluding  `excludedLetters`.
+        str: The alphabet excluding `excludedLetters`.
 
     Example:
         ```python
-         q.alphabet_excluding([q.alef, q.beh, q.qaf, q.teh, q.dal, q.yeh, q.alef_mad])
-         >>>
-         ['ء',
+        >>> q.alphabet_excluding([q.alef, q.beh, q.qaf, q.teh, q.dal, q.yeh, q.alef_mad])
+        ['ء',
          'ٔ',
          'أ',
          'ؤ',
@@ -278,13 +278,14 @@ def alphabet_excluding(excludedLetters):
          'ه',
          'و',
          'ى']
+
         ```
     """
     return [x for x in alphabet if x not in excludedLetters]
 
 
 def treat_as_the_same(listOfLetter, letter, text):
-    """convert any letter in the `listOfLetter` to `letter` in the given text
+    """Convert any letter in `listOfLetter` to `letter` in the given text.
 
     Args:
         listOfLetter (['chars'] or str)
@@ -292,7 +293,7 @@ def treat_as_the_same(listOfLetter, letter, text):
         text (str)
 
     Returns:
-        str: a text after changing all the `listOfLetter` to that char `letter`
+        str: The text after replacing all letters in `listOfLetter` with `letter`.
 
     Example:
         print(treat_as_the_same([alef_hamza_above], alef, line))
@@ -302,21 +303,57 @@ def treat_as_the_same(listOfLetter, letter, text):
     """
     pass
 
-def strip_tashkeel(string):
-    """convert any letter in the `listOfLetter` to `letter` in the given text
+
+# A run of stacked Arabic combining marks: tashkeel (U+064B-U+065F), the small
+# alef (U+0670) and the Quranic annotation signs (U+06D6-U+06ED).
+_mark_run = re.compile('[ً-ٰٟۖ-ۭ]{2,}')
+
+
+def _shadda_first(match):
+    run = match.group()
+    return shadda * run.count(shadda) + run.replace(shadda, '')
+
+
+def normalize_mark_order(text):
+    """Put shadda first in every run of stacked diacritics.
+
+    A letter carrying shadda and a vowel, such as `رَّ`, looks the same whether
+    the shadda or the vowel is stored first, but the two strings are not
+    equal. The corpus always stores the shadda first, so user input is
+    normalized to that order before it is compared with the corpus. The other
+    marks keep their relative order.
 
     Args:
-        string: str, to drop tashkeel from.
+        text: str, the text to normalize.
+
+    Returns:
+        str: `text` with shadda moved to the front of each run of marks.
+
+    Example:
+    ```python
+    >>> q.normalize_mark_order('ر' + q.fatha + q.shadda) == 'ر' + q.shadda + q.fatha
+    True
+
+    ```
+    """
+    return _mark_run.sub(_shadda_first, text)
+
+
+def strip_tashkeel(string):
+    """Convert any letter in `listOfLetter` to `letter` in the given text.
+
+    Args:
+        string: str, the text from which to remove tashkeel.
 
 
     Example:
     ```python
-    x = q.quran.get_verse(12, 2, with_tashkeel=True)
-    x
-    >>> 'إِنَّا أَنزَلْنَهُ قُرْءَنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ'
+    >>> x = q.quran.get_verse(12, 2, with_tashkeel=True)
+    >>> x
+    'إِنَّا أَنزَلْنَهُ قُرْءَنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ'
+    >>> q.strip_tashkeel(x)
+    'إنا أنزلنه قرءنا عربيا لعلكم تعقلون'
 
-    q.strip_tashkeel(x)
-    >>> 'إنا أنزلنه قرءنا عربيا لعلكم تعقلون'
     ```
 
 
@@ -328,8 +365,8 @@ def strip_tashkeel(string):
 
 def factor_shadda_tanwin(string):
     '''
-    * factors shadda to letter with sukun and letter
-    * factors tanwin to ?????????
+    * Factor shadda into a letter with sukun followed by the letter.
+    * Factor tanwin into ?????????
     # Some redundancy is simpler. :"D
     '''
     factoredString = ''

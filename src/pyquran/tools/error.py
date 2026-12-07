@@ -1,4 +1,4 @@
-"""standard error module
+"""Standard error module.
 """
 
 def is_int(number, message):

@@ -1,4 +1,4 @@
-'''shapeHelper: contains helper functions shape.
+'''shapeHelper contains helper functions for shape.
 '''
 
 
@@ -13,18 +13,18 @@ def searcher(system, ch):
 
 def convert_text_to_numbers(text,alphabetMap):
     """
-         convert_text_to_numbers get a text (surah or ayah) and convert it to list of numbers
-         depends on alphabetMap dictionary , user pass the text "list or list of list" that want to count      
-         and dictionary that has each chat with it's number that will convert to,and returns a list of numbers
+         convert_text_to_numbers converts text (a surah or an ayah) to a list of numbers
+         using the alphabetMap dictionary. Pass the text to count as a list or a list of lists
+         and provide a dictionary mapping each character to its number. The function returns a list of numbers.
 
          What it does:
-         it convert each letter to a number "corresponding to dictionary given as argument"
+         It converts each letter to its corresponding number in the supplied dictionary.
 
          Args:
-             param1 ([str] ): a list of strings , each inner list is ayah .
-             param2(dict) : a dictionary has each alphabet with it's corresponding number
+             param1 ([str]): A list of strings, with each inner list representing an ayah.
+             param2 (dict): A dictionary mapping each letter to its corresponding number.
          Returns:
-             List: list of numbers, where each char in the text converted to number
+             List: A list of numbers, with each character in the text converted to a number.
 
     """
     i=0
