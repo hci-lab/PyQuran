@@ -1,5 +1,6 @@
 """This module contains Arabic tools for text analysis.
 """
+import re
 
 # Umar, move this to quran and correct the spelling to `suar_num`.
 swar_num = 114
@@ -246,9 +247,8 @@ def alphabet_excluding(excludedLetters):
 
     Example:
         ```python
-         q.alphabet_excluding([q.alef, q.beh, q.qaf, q.teh, q.dal, q.yeh, q.alef_mad])
-         >>>
-         ['ء',
+        >>> q.alphabet_excluding([q.alef, q.beh, q.qaf, q.teh, q.dal, q.yeh, q.alef_mad])
+        ['ء',
          'ٔ',
          'أ',
          'ؤ',
@@ -278,6 +278,7 @@ def alphabet_excluding(excludedLetters):
          'ه',
          'و',
          'ى']
+
         ```
     """
     return [x for x in alphabet if x not in excludedLetters]
@@ -302,6 +303,42 @@ def treat_as_the_same(listOfLetter, letter, text):
     """
     pass
 
+
+# A run of stacked Arabic combining marks: tashkeel (U+064B-U+065F), the small
+# alef (U+0670) and the Quranic annotation signs (U+06D6-U+06ED).
+_mark_run = re.compile('[ً-ٰٟۖ-ۭ]{2,}')
+
+
+def _shadda_first(match):
+    run = match.group()
+    return shadda * run.count(shadda) + run.replace(shadda, '')
+
+
+def normalize_mark_order(text):
+    """Put shadda first in every run of stacked diacritics.
+
+    A letter carrying shadda and a vowel, such as `رَّ`, looks the same whether
+    the shadda or the vowel is stored first, but the two strings are not
+    equal. The corpus always stores the shadda first, so user input is
+    normalized to that order before it is compared with the corpus. The other
+    marks keep their relative order.
+
+    Args:
+        text: str, the text to normalize.
+
+    Returns:
+        str: `text` with shadda moved to the front of each run of marks.
+
+    Example:
+    ```python
+    >>> q.normalize_mark_order('ر' + q.fatha + q.shadda) == 'ر' + q.shadda + q.fatha
+    True
+
+    ```
+    """
+    return _mark_run.sub(_shadda_first, text)
+
+
 def strip_tashkeel(string):
     """Convert any letter in `listOfLetter` to `letter` in the given text.
 
@@ -311,12 +348,12 @@ def strip_tashkeel(string):
 
     Example:
     ```python
-    x = q.quran.get_verse(12, 2, with_tashkeel=True)
-    x
-    >>> 'إِنَّا أَنزَلْنَهُ قُرْءَنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ'
+    >>> x = q.quran.get_verse(12, 2, with_tashkeel=True)
+    >>> x
+    'إِنَّا أَنزَلْنَهُ قُرْءَنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ'
+    >>> q.strip_tashkeel(x)
+    'إنا أنزلنه قرءنا عربيا لعلكم تعقلون'
 
-    q.strip_tashkeel(x)
-    >>> 'إنا أنزلنه قرءنا عربيا لعلكم تعقلون'
     ```
 
 

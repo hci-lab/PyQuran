@@ -89,14 +89,15 @@ def get_frequency(sentence):
 
     Example:
     ```python
-    q.get_frequency(quran.get_verse(1,1))
-    >>> {'الرحمن': 1, 'الرحيم': 1, 'الله': 1, 'بسم': 1}
+    >>> q.get_frequency(q.quran.get_verse(1, 1))
+    {'بسم': 1, 'الله': 1, 'الرحمن': 1, 'الرحيم': 1}
+
     ```
     """
     if type(sentence) != str:
         raise TypeError('sentece should be string')
     # Split the sentence into words.
-    word_list = sentence.split()
+    word_list = normalize_mark_order(sentence).split()
     # Count the occurrences of each unique word.
     frequency = Counter(word_list)
     # Sort by frequency in descending order.
@@ -116,8 +117,24 @@ def generate_frequency_dictionary(suraNumber=None):
 
     Example:
     ```python
-    q.generate_frequency_dictionary(114)
-    >>> {'أعوذ': 1, 'إله': 1, 'الجنة': 1, 'الخناس': 1, 'الذى': 1, 'الناس': 4, 'الوسواس': 1, 'برب': 1, 'شر': 1, 'صدور': 1, 'فى': 1, 'قل': 1, 'ملك': 1, 'من': 2, 'والناس': 1, 'يوسوس': 1}
+    >>> q.generate_frequency_dictionary(114)
+    {'الناس': 4,
+     'من': 2,
+     'قل': 1,
+     'أعوذ': 1,
+     'برب': 1,
+     'ملك': 1,
+     'إله': 1,
+     'شر': 1,
+     'الوسواس': 1,
+     'الخناس': 1,
+     'الذى': 1,
+     'يوسوس': 1,
+     'فى': 1,
+     'صدور': 1,
+     'الجنة': 1,
+     'والناس': 1}
+
     ```
     """
     if suraNumber is None:
@@ -144,9 +161,10 @@ def check_sura_with_frequency(sura_num, freq_dec):
         bool: True if the words and their counts match the sura.
     Example:
     ```python
-    frequency_dic = q.generate_frequency_dictionary(114)
-    q.check_sura_with_frequency(114, frequency_dic)
-    >>> True
+    >>> frequency_dic = q.generate_frequency_dictionary(114)
+    >>> q.check_sura_with_frequency(114, frequency_dic)
+    True
+
     ```
     """
     if type(sura_num) != int:
@@ -170,10 +188,28 @@ def sort_dictionary_by_similarity(frequency_dictionary,threshold=0.8):
 
     Example:
     ```python
-    frequency_dic = q.generate_frequency_dictionary(114)
-    q.sort_dictionary_by_similarity(frequency_dic)
-    # This dictionary is sorted using a similarity threshold of 0.8.
-    >>> {'أعوذ': 1, 'إذا': 2, 'العقد': 1, 'الفلق': 1, 'النفثت': 1, 'برب': 1, 'حاسد': 1, 'حسد': 1, 'خلق': 1, 'شر': 4, 'غاسق': 1, 'فى': 1, 'قل': 1, 'ما': 1, 'من': 1, 'وقب': 1, 'ومن': 3}
+    >>> frequency_dic = q.generate_frequency_dictionary(113)
+
+    # Similar words (threshold 0.8) are grouped; the most frequent group comes first.
+    >>> q.sort_dictionary_by_similarity(frequency_dic)
+    {'شر': 4,
+     'ومن': 3,
+     'من': 1,
+     'إذا': 2,
+     'حاسد': 1,
+     'حسد': 1,
+     'قل': 1,
+     'أعوذ': 1,
+     'برب': 1,
+     'الفلق': 1,
+     'ما': 1,
+     'خلق': 1,
+     'غاسق': 1,
+     'وقب': 1,
+     'النفثت': 1,
+     'فى': 1,
+     'العقد': 1}
+
     ```
     """
     if type(threshold) != float:
@@ -248,10 +284,12 @@ def generate_latex_table(dictionary,filename,location="."):
 
     Example:
     ```python
-    frequency_dic = q.generate_frequency_dictionary(114)
-    q.generate_latex_table(frequency_dic,'filename','../location')
+    >>> frequency_dic = q.generate_frequency_dictionary(114)
+
     # True means the file 'filename.tex' was generated.
-    >>> True
+    >>> q.generate_latex_table(frequency_dic, 'filename', '../location')  # doctest: +SKIP
+    True
+
     ```
     """
     if type(filename) != str:
@@ -376,12 +414,12 @@ def count_rasm(text, system=None):
 
     Example:
     ```python
-    newSystem = [[q.beh, q.teh, q.theh], [q.jeem, q.hah, q.khah]]
-    q.count_rasm(q.quran.get_sura(110), newSystem)
+    >>> newSystem = [[q.beh, q.teh, q.theh], [q.jeem, q.hah, q.khah]]
+    >>> print(q.count_rasm(q.quran.get_sura(110), newSystem))
+    [[1 0 0 0 0 1 0 4 1 0 2 0 1 1 0 0 0 1 0 0 0 0 0 1 0 0 3 0 1 1 1 0 0]
+     [0 0 0 2 0 0 0 5 1 0 2 2 0 1 0 1 0 0 0 0 0 0 0 2 0 0 4 0 3 1 3 1 3]
+     [0 0 0 0 0 1 0 4 6 0 2 1 0 2 0 2 0 0 0 0 0 0 1 2 0 2 0 1 2 2 2 0 0]]
 
-    >>>[[1 2 1 0 0 0 1 0 4 0 0 1 1 0 0 0 1 0 0 0 0 0 1 0 0 3 0 1 1 1 0 0]
-    [1 2 0 0 2 0 0 0 5 0 2 0 1 0 1 0 0 0 0 0 0 0 2 0 0 4 0 3 1 3 1 3]
-    [6 2 0 0 0 0 1 0 4 0 1 0 2 0 2 0 0 0 0 0 0 1 2 0 2 0 1 2 2 2 0 0]]
     ```
     """
 
@@ -458,12 +496,28 @@ def grouping_letter_diacritics(sentance):
 
     Example:
     ```python
-    q.grouping_letter_diacritics('إِنَّا أَعْطَيْنَكَ الْكَوْثَرَ')\n
-    >>> ['إِ', 'نَّ', 'ا', ' ', 'أَ', 'عْ', 'طَ', 'يْ', 'نَ', 'كَ', ' ', 'ا', 'لْ', 'كَ', 'وْ', 'ثَ', 'رَ']
+    >>> q.grouping_letter_diacritics('إِنَّا أَعْطَيْنَكَ الْكَوْثَرَ')
+    ['إِ',
+     'نَّ',
+     'ا',
+     ' ',
+     'أَ',
+     'عْ',
+     'طَ',
+     'يْ',
+     'نَ',
+     'كَ',
+     ' ',
+     'ا',
+     'لْ',
+     'كَ',
+     'وْ',
+     'ثَ',
+     'رَ']
+
     ```
     """
-    sentance_without_tatweel = strip_tatweel(sentance)
-    print(sentance_without_tatweel)
+    sentance = normalize_mark_order(sentance)
     hroof_with_tashkeel = []
     for index,i in enumerate(sentance):
         if sentance[index] in (alphabet or alefat or hamzat) or sentance[index] == ' ':
@@ -497,17 +551,17 @@ def frequency_of_character(characters, verse=None, chapterNum=0, verseNum=0, wit
 
         Example:
         ```python
-        q.frequency_of_character(['أ',"ب","تُ"],verseNum=2,with_tashkeel=False)
-    # Count characters in verse **2** of every sura.
-        >>> {'أ': 101, 'ب': 133, 'تُ': 0}
+        # Count characters in verse 2 of every sura.
+        >>> q.frequency_of_character(['أ', 'ب', 'تُ'], verseNum=2)
+        {'أ': 101, 'ب': 133, 'تُ': 0}
 
-        q.frequency_of_character(['أ',"ب","تُ"],chapterNum=1,verseNum=2,with_tashkeel=False)
-    # Count characters in verse **2** of chapter **1**.
-        >>> {'أ': 0, 'ب': 1, 'تُ': 0}
+        # Count characters in verse 2 of chapter 1.
+        >>> q.frequency_of_character(['أ', 'ب', 'تُ'], chapterNum=1, verseNum=2)
+        {'أ': 0, 'ب': 1, 'تُ': 0}
 
-        q.frequency_of_character(['أ',"ب","تُ"],chapterNum=1,verseNum=2,with_tashkeel=False)
-    # Count characters in **the entire Quran**.
-        >>> {'أ': 8900, 'ب': 11491, 'تُ': 2149}
+        # Count characters in the entire Quran. 'تُ' carries a damma, so keep the tashkeel.
+        >>> q.frequency_of_character(['أ', 'ب', 'تُ'], with_tashkeel=True)
+        {'أ': 8900, 'ب': 11491, 'تُ': 2149}
 
         ```
     """
@@ -517,6 +571,13 @@ def frequency_of_character(characters, verse=None, chapterNum=0, verseNum=0, wit
         raise TypeError('chapterNum  should be integer')
     if type(verseNum) != int:
         raise TypeError('verseNum  should be integer')
+
+    # Count the characters in the corpus mark order, but report each count under
+    # the caller's own spelling.
+    requested = characters
+    characters = [normalize_mark_order(char) for char in requested]
+    if isinstance(verse, str):
+        verse = normalize_mark_order(verse)
 
     # Store the frequencies in a dictionary.
     frequency = dict()
@@ -563,7 +624,7 @@ def frequency_of_character(characters, verse=None, chapterNum=0, verseNum=0, wit
                  Quran = Quran +" "+ " ".join(quran.get_sura(i+1,with_tashkeel=with_tashkeel))+" "
             # Count character frequencies.
             frequency = searchHelper.hellper_frequency_of_chars_in_verse(Quran,characters)
-    return frequency
+    return {char: frequency[normalized] for char, normalized in zip(requested, characters)}
 
 
 
@@ -583,8 +644,9 @@ def get_token(tokenNum,verseNum,chapterNum,with_tashkeel=False):
 
         Example:
         ```python
-        q.get_token(tokenNum=4,verseNum=1,chapterNum=1,with_tashkeel=True)
-        >>> 'الرَّحِيمِ'
+        >>> q.get_token(tokenNum=4, verseNum=1, chapterNum=1, with_tashkeel=True)
+        'الرَّحِيمِ'
+
         ```
     """
     if type(tokenNum) != int:
@@ -654,17 +716,20 @@ def search_sequence(sequancesList,verse=None,chapterNum=0,verseNum=0,mode=3):
 
         Example:
         ```python
-# Search only chapter 1 using mode 3 (the default).
-q.search_sequence(sequancesList=['ملك يوم الدين'],chapterNum=1)
-# The function returns a dictionary of this form:
-#{'sequance-1' : [ (matched_sequance , position , vers_num , chapter_num) , (....) ],
-# 'sequance-2' : [ (matched_sequance , position , vers_num , chapter_num) , (....) ] }
-# The position is 0 for a sentence and the word position for a word.
->>> {'ملك يوم الدين': [('مَلِكِ يَوْمِ الدِّينِ', 0, 4, 1)]}
+        # Search only chapter 1 using mode 3 (the default).
+        # The result maps each sequence to a list of
+        # (matched_sequence, position, verse_number, chapter_number) tuples.
+        # The position is 0 for a phrase and the word position for a single word.
+        >>> q.search_sequence(sequancesList=['ملك يوم الدين'], chapterNum=1)
+        {'ملك يوم الدين': [('مَلِكِ يَوْمِ الدِّينِ', 0, 4, 1)]}
 
-# Search the entire Quran using mode 3 (the default).
-q.search_sequence(sequancesList=['ملك يوم'])
->>> {'ملك يوم': [('مَلِكِ يَوْمِ', 0, 4, 1),  ('الْمُلْكُ يَوْمَ', 0, 73, 6),  ('الْمُلْكُ يَوْمَئِذٍ', 0, 56, 22),  ('الْمُلْكُ يَوْمَئِذٍ', 0, 26, 25)]}
+        # Search the entire Quran using mode 3 (the default).
+        >>> q.search_sequence(sequancesList=['ملك يوم'])
+        {'ملك يوم': [('مَلِكِ يَوْمِ', 0, 4, 1),
+                     ('الْمُلْكُ يَوْمَ', 0, 73, 6),
+                     ('الْمُلْكُ يَوْمَئِذٍ', 0, 56, 22),
+                     ('الْمُلْكُ يَوْمَئِذٍ', 0, 26, 25)]}
+
         ```
     """
     if type(sequancesList) != list:
@@ -684,13 +749,16 @@ q.search_sequence(sequancesList=['ملك يوم'])
         raise ValueError('mode should be positive integer numbers 1,2 or 3 only')
 
 
+    if verse is not None:
+        verse = normalize_mark_order(verse)
+
     final_dict = dict()
     # Loop over all sequences.
     for sequance in sequancesList:
         # Check for mode 1 (with tashkeel to with tashkeel).
         if mode==1:
              final_dict[sequance] = searchHelper.hellper_pre_search_sequance(
-                                    sequance=sequance,
+                                    sequance=normalize_mark_order(sequance),
                                     verse=verse,
                                     chapterNum=chapterNum,
                                     verseNum=verseNum,
@@ -735,15 +803,20 @@ def search_string_with_tashkeel(string, key):
 
       Example:
         ```python
-        string = 'صِفْ ذَاْ ثَنَاْ كَمْ جَاْدَ شَخْصٌ'
-        q.search_string_with_tashkeel(string, 'َْ')
+        >>> string = 'صِفْ ذَاْ ثَنَاْ كَمْ جَاْدَ شَخْصٌ'
 
-        >>> [(3, 5), (7, 9), (10, 12), (13, 15), (17, 19)]
+        # Find every fatha followed by a sukun.
+        >>> q.search_string_with_tashkeel(string, q.fatha + q.sukun)
+        [(3, 5), (7, 9), (10, 12), (13, 15), (17, 19)]
+
         ```
 
     """
 
     error.is_string(string, 'You must pass an string.')
+
+    string = normalize_mark_order(string)
+    key = normalize_mark_order(key)
 
     # Tashkeel pattern
     string_tashkeel_only = searchHelper.get_string_taskeel(string)
@@ -784,8 +857,9 @@ def buckwalter_transliteration(string, reverse=False):
 
     Example:
     ```python
-    q.buckwalter_transliteration('إِنَّا أَعْطَيْنَكَ الْكَوْثَرَ')\n
-    >>> <in~aA >aEoTayonaka Alokawovara
+    >>> q.buckwalter_transliteration('إِنَّا أَعْطَيْنَكَ الْكَوْثَرَ')
+    '<in~aA >aEoTayonaka Alokawovara'
+
     ```
     """
    for key, value in buckwalter.buck2uni.items():
@@ -862,8 +936,9 @@ def factor_alef_mad(sentance):
 
      Example:
     ```python
-    q.factor_alef_mad('آ')\n
-    >>> 'أْأَ'
+    >>> q.factor_alef_mad('آ')
+    'أَأْ'
+
     ```
   '''
   ayahWithUnpackAlefMad = ''
@@ -894,42 +969,44 @@ def check_system(system, index=None):
 
     Example:
     ```python
-    q.check_system([['alef', 'beh']])\n
-    >>> [['ء'],
-        ['آ'],
-        ['أ', 'ب'],
-        ['ؤ'],
-        ['إ'],
-        ['ئ'],
-        ['ا'],
-        ['ة'],
-        ['ت'],
-        ['ث'],
-        ['ج'],
-        ['ح'],
-        ['خ'],
-        ['د'],
-        ['ذ'],
-        ['ر'],
-        ['ز'],
-        ['س'],
-        ['ش'],
-        ['ص'],
-        ['ض'],
-        ['ط'],
-        ['ظ'],
-        ['ع'],
-        ['غ'],
-        ['ف'],
-        ['ق'],
-        ['ك'],
-        ['ل'],
-        ['م'],
-        ['ن'],
-        ['ه'],
-        ['و'],
-        ['ى'],
-        ['ي']]
+    >>> q.check_system([[q.alef, q.beh]])
+    [['ء'],
+     ['ٔ'],
+     ['آ'],
+     ['أ'],
+     ['ؤ'],
+     ['إ'],
+     ['ئ'],
+     ['ا', 'ب'],
+     ['ة'],
+     ['ت'],
+     ['ث'],
+     ['ج'],
+     ['ح'],
+     ['خ'],
+     ['د'],
+     ['ذ'],
+     ['ر'],
+     ['ز'],
+     ['س'],
+     ['ش'],
+     ['ص'],
+     ['ض'],
+     ['ط'],
+     ['ظ'],
+     ['ع'],
+     ['غ'],
+     ['ف'],
+     ['ق'],
+     ['ك'],
+     ['ل'],
+     ['م'],
+     ['ن'],
+     ['ه'],
+     ['و'],
+     ['ى'],
+     ['ي']]
+
     ```
     The example prints each letter as one element of a new alphabet list.
     The two letters alef and beh are treated as one letter.
@@ -981,9 +1058,13 @@ def search_with_pattern(pattern,sentence=None,verseNum=None,chapterNum=None,thre
 
        Example:
        ```python
-       # Search only chapter **1**.
-       q.search_with_pattern("011101",chapterNum=1)
-       >>> ['لِلَّهِ رَبِّ', 'الْعَلَمِينَ', 'أَنْعَمْتَ عَلَيْهِمْ', 'الْمَغْضُوبِ عَلَيْهِمْ']
+       # Search only chapter 1.
+       >>> q.search_with_pattern("011101", chapterNum=1)
+       ['لِلَّهِ رَبِّ',
+        'الْعَلَمِينَ',
+        'أَنْعَمْتَ عَلَيْهِمْ',
+        'الْمَغْضُوبِ عَلَيْهِمْ']
+
        ```
     '''
     if type(pattern) != str or len(pattern)!= (pattern.count('0')+pattern.count('1')):
@@ -1061,22 +1142,22 @@ def frequency_sura_level(suraNumber):
     Example:
     
     ```python
-    q.frequency_sura_level(suraNumber=1)
+    >>> q.frequency_sura_level(suraNumber=1)
+    [{'بسم': 1, 'الله': 1, 'الرحمن': 1, 'الرحيم': 1},
+     {'الحمد': 1, 'لله': 1, 'رب': 1, 'العلمين': 1},
+     {'الرحمن': 1, 'الرحيم': 1},
+     {'ملك': 1, 'يوم': 1, 'الدين': 1},
+     {'إياك': 1, 'نعبد': 1, 'وإياك': 1, 'نستعين': 1},
+     {'اهدنا': 1, 'الصرط': 1, 'المستقيم': 1},
+     {'عليهم': 2,
+      'صرط': 1,
+      'الذين': 1,
+      'أنعمت': 1,
+      'غير': 1,
+      'المغضوب': 1,
+      'ولا': 1,
+      'الضالين': 1}]
 
-    >>> [{بسم': 1, 'الله': 1, 'الرحمن': 1, 'الرحيم': 1'},
-{الحمد': 1, 'لله': 1, 'رب': 1, 'العلمين': 1'},
-{الرحمن': 1, 'الرحيم': 1'},
-{ملك': 1, 'يوم': 1, 'الدين': 1'},
-{إياك': 1, 'نعبد': 1, 'وإياك': 1, 'نستعين': 1'},
-{اهدنا': 1, 'الصرط': 1, 'المستقيم': 1'},
-{عليهم': 2',
- صرط': 1',
- الذين': 1',
- أنعمت': 1',
- غير': 1',
- المغضوب': 1',
- ولا': 1',
- الضالين': 1'}]
     ```
     """
     # A list of frequency dictionaries

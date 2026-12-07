@@ -39,8 +39,11 @@ def get_sura(sura_number, with_tashkeel=False, basmalah=False):
 
     Example:
     ```python
-       q.quran.get_sura(108, with_tashkeel=True)\n
-       >>> ['إِنَّا أَعْطَيْنَكَ الْكَوْثَرَ', 'فَصَلِّ لِرَبِّكَ وَانْحَرْ', 'إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ']
+    >>> q.quran.get_sura(108, with_tashkeel=True)
+    ['إِنَّا أَعْطَيْنَكَ الْكَوْثَرَ',
+     'فَصَلِّ لِرَبِّكَ وَانْحَرْ',
+     'إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ']
+
     ```
     """
     
@@ -65,7 +68,10 @@ def get_sura(sura_number, with_tashkeel=False, basmalah=False):
 
     uthmanic_free_sura = []
     for aya in sura:
-        uthmanic_free_sura.append(filtering.recitation_symbols_filter(aya))
+        # Filtering can leave a vowel before a shadda (e.g. 7:196 after removing
+        # the small high yeh), so restore the shadda-first order afterwards.
+        uthmanic_free_sura.append(ar.normalize_mark_order(
+            filtering.recitation_symbols_filter(aya)))
 
     if not with_tashkeel:
        return list(map(ar.strip_tashkeel, uthmanic_free_sura)) 
@@ -112,8 +118,9 @@ def get_sura_number(sura_name):
 
     Example:
     ```python
-    q.quran.get_sura_number('الملك')\n
-    >>> 67
+    >>> q.quran.get_sura_number('الملك')
+    67
+
     ```
     """
     suras_list = quran_tree.findall('sura')
@@ -136,8 +143,9 @@ def get_sura_name(sura_number=None):
 
     Example:
     ```python
-    q.quran.get_sura_name(2)\n
-    >>> 'البقرة'
+    >>> q.quran.get_sura_name(2)
+    'البقرة'
+
     ```
     """
     # Get all suras.
@@ -170,8 +178,9 @@ def get_verse(sura_number, verse_number, with_tashkeel=False):
 
         Example:
         ```python
-        q.quran.get_verse(sura_number=1, verse_number=2)\n
-        >>> 'الحمد لله رب العلمين'
+        >>> q.quran.get_verse(sura_number=1, verse_number=2)
+        'الحمد لله رب العلمين'
+
         ```
     """
     if type(verse_number) is not int or verse_number <= 0:
