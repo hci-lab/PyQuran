@@ -23,6 +23,7 @@ class Testing_searchHelper(unittest.TestCase):
        self.assertEqual(hellper_get_sequance_positions("abcd abdsacd abdscd abcd abdsacd abdscd",'abcd abdsacd'),[1,4])
        self.assertEqual(hellper_get_sequance_positions("بسم الله الرحمن الرحيم",'بسم الله'),[1])
        self.assertEqual(hellper_get_sequance_positions('بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ','الرَّحْمَنِ'),[2])
+       self.assertEqual(hellper_get_sequance_positions("بسم الله الرحمن", "الرحمن الرحيم"), [])
 
     def test_hellper_search_function(self):
         ver_wo_taskeel = get_verse(1,1,with_tashkeel=False)

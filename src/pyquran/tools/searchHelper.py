@@ -60,7 +60,7 @@ def hellper_get_sequance_positions(verse,sequance):
         if v not in sequance:
             continue
         for en,se in enumerate(sequance):
-            if se != verse[n]:
+            if n >= len(verse) or se != verse[n]:
                 break
             if en == len(sequance)-1:
                 positions.append(n)
