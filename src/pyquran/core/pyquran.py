@@ -518,10 +518,11 @@ def grouping_letter_diacritics(sentance):
     ```
     """
     sentance = normalize_mark_order(sentance)
+    letters = alphabet + alefat + hamzat
     marks = tashkeel + harakat + shortharakat + tanwin
     hroof_with_tashkeel = []
     for index, char in enumerate(sentance):
-        if char in (alphabet or alefat or hamzat) or char == ' ':
+        if char in letters or char == ' ':
             harf_with_tashkeel = char
             k = index
             while k + 1 < len(sentance) and sentance[k + 1] in marks:
