@@ -215,7 +215,7 @@ q.factor_alef_mad('آ')
 
 
 ```python
-grouping_letter_diacritics(sentance)
+grouping_letter_diacritics(sentence)
 ```
 
 
@@ -225,7 +225,7 @@ Group each letter with its diacritics.
 __Args__
 
  
-- __sentance__: str
+- __sentence__ (str): The text to group.
 
 
 __Returns__

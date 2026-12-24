@@ -484,11 +484,11 @@ def count_token(text):
 
 
 
-def grouping_letter_diacritics(sentance):
+def grouping_letter_diacritics(sentence):
     """Group each letter with its diacritics.
 
         Args:
-            sentance: str
+            sentence (str): The text to group.
 
         Returns:
             [str]: a list of _x_, where _x_ is a letter accompanied by its
@@ -517,16 +517,16 @@ def grouping_letter_diacritics(sentance):
 
     ```
     """
-    sentance = normalize_mark_order(sentance)
+    sentence = normalize_mark_order(sentence)
     letters = alphabet + alefat + hamzat
     marks = tashkeel + harakat + shortharakat + tanwin
     hroof_with_tashkeel = []
-    for index, char in enumerate(sentance):
+    for index, char in enumerate(sentence):
         if char in letters or char == ' ':
             harf_with_tashkeel = char
             k = index
-            while k + 1 < len(sentance) and sentance[k + 1] in marks:
-                harf_with_tashkeel += sentance[k + 1]
+            while k + 1 < len(sentence) and sentence[k + 1] in marks:
+                harf_with_tashkeel += sentence[k + 1]
                 k += 1
             hroof_with_tashkeel.append(harf_with_tashkeel)
     return hroof_with_tashkeel
