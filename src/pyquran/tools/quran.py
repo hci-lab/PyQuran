@@ -107,14 +107,17 @@ def retrieve_qruan_as_one_string():
     return quran_string
 
 def get_sura_number(sura_name):
-    """
+    """Return the number of the sura with the given name.
+
     Args:
-        sura_name (str): A string representing the sura name.
+        sura_name (str): The sura name, spelled exactly as get_sura_name()
+            returns it.
+
     Returns:
-        int: The number of the sura named sura_name.
-    Note:
-        The index of the returned list starts at zero, so sura number x is
-        at index (x-1) in the list.
+        int: The sura's position in the Mushaf, from 1 to 114.
+
+    Raises:
+        ValueError: If no sura has that name.
 
     Example:
     ```python
@@ -123,12 +126,11 @@ def get_sura_number(sura_name):
 
     ```
     """
-    suras_list = quran_tree.findall('sura')
-    suraNumber = None
-    for index in range (1, 115):
-        if suras_list[index-1].attrib['name'] == sura_name:
-            suraNumber = index
-    return suraNumber
+    for number, sura in enumerate(quran_tree.findall('sura'), 1):
+        if sura.attrib['name'] == sura_name:
+            return number
+    raise ValueError(f'Unknown sura name: {sura_name!r}. Use the name as '
+                     'get_sura_name() returns it.')
 
 def get_sura_name(sura_number=None):
     """Return the name of the sura numbered `sura_number`. If `sura_number=None`,

@@ -69,6 +69,18 @@ class Testing_quran(unittest.TestCase):
         self.assertEqual(fetch_aya(1, 7), get_sura(1)[-1])
         self.assertEqual(get_verse(114, 6), get_sura(114)[-1])
 
+    def test_get_sura_number_finds_every_sura_by_name(self):
+        for number in range(1, 115):
+            with self.subTest(sura=number):
+                name = get_sura_name(number)
+                self.assertEqual(get_sura_number(name), number)
+
+    def test_get_sura_number_rejects_unknown_names(self):
+        for name in ('الفاتحه', 'Al-Fatiha', ''):
+            with self.subTest(name=name):
+                with self.assertRaises(ValueError):
+                    get_sura_number(name)
+
 
 
 
