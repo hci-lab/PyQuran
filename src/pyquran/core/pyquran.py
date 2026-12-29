@@ -1285,9 +1285,9 @@ def quran_words_frequences_data(fileName):
         # * Set the number attribute.
         suraTag.set('number', str(suraNumber))
 
-        # * Set the sura's unique words.
-        # ??? Update get_unique_words.
-        # suraTag.set('sura_unique_words', suraUniquewords)
+        # Sort the unique words to ensure a consistent order in the XML.
+        sura_unique_words = sorted(get_unique_words(suraNumber))
+        suraTag.set('sura_unique_words', ','.join(sura_unique_words))
 
         ayaCounter = 1
         for aya in sura:
