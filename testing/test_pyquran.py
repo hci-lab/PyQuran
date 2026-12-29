@@ -422,6 +422,14 @@ class Testing_pyquran(unittest.TestCase):
         self.assertEqual(pyquran.count_token("  لا ريب   فيه  "), 3)
         self.assertEqual(pyquran.count_token(["", "لا ريب", "  فيه"]), 3)
 
+    def test_grouping_letter_diacritics_keeps_alefat(self):
+        # alef wasla (U+0671) and small alef (U+0670) are in `alefat`
+        # but not in `alphabet`; they must not be dropped.
+        self.assertEqual(pyquran.grouping_letter_diacritics('ٱلْحَمْدُ'),
+                         ['ٱ', 'لْ', 'حَ', 'مْ', 'دُ'])
+        self.assertEqual(pyquran.grouping_letter_diacritics('عَٰلَمِينَ'),
+                         ['عَ', 'ٰ', 'لَ', 'مِ', 'ي', 'نَ'])
+
 
 if __name__ == '__main__':
     unittest.main()
