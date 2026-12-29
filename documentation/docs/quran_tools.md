@@ -95,21 +95,25 @@ get_sura_number(sura_name)
 ```
 
 
+Return the number of the sura with the given name.
+
+The name may be spelled as get_sura_name() returns it or with common
+variants: with or without diacritics, any hamza form (أ إ آ ؤ ئ),
+ة or ه, ى or ي, and with or without the article ال.
 
 
 __Args__
 
-sura_name (str): A string representing the sura name.
+sura_name (str): The sura name.
 
 __Returns__
 
  
-- __int__: The number of the sura named sura_name.
+- __int__: The sura's position in the Mushaf, from 1 to 114.
 
-__Note__
+__Raises__
 
-The index of the returned list starts at zero, so sura number x is
-at index (x-1) in the list.
+- __ValueError__: If no sura has that name.
 
 
 __Example__
@@ -118,6 +122,10 @@ __Example__
 q.quran.get_sura_number('الملك')
 
 >>> 67
+
+q.quran.get_sura_number('الفاتحه')
+
+>>> 1
 ```
 
 ----
