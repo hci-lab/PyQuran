@@ -82,6 +82,26 @@ class Testing_pyquran(unittest.TestCase):
         freq = pyquran.generate_frequency_dictionary(suraNumber=95)
         self.assertEqual(pyquran.check_sura_with_frequency(95,freq),True)
 
+    def test_get_words_of_one_sura(self):
+        words = pyquran.get_words(1)
+        self.assertEqual(len(words), 29)
+        self.assertEqual(words[:4], ['بسم', 'الله', 'الرحمن', 'الرحيم'])
+        self.assertEqual(words[-1], 'الضالين')
+        self.assertEqual(words.count('عليهم'), 2)
+
+    def test_get_words_of_the_whole_quran(self):
+        words = pyquran.get_words()
+        self.assertEqual(len(words), 77433)
+        by_sura = [word for number in range(1, 115)
+                   for word in pyquran.get_words(number)]
+        self.assertEqual(words, by_sura)
+
+    def test_get_words_rejects_invalid_sura_numbers(self):
+        for sura_number in (0, 115, '1'):
+            with self.subTest(sura_number=sura_number):
+                with self.assertRaises(ValueError):
+                    pyquran.get_words(sura_number)
+
     def test_sort_dictionary_by_similarity(self):
 
         freq = pyquran.generate_frequency_dictionary(suraNumber=113)

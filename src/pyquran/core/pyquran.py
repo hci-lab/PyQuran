@@ -1186,22 +1186,34 @@ def get_unique_words():
     return words_set
 
 
-def get_words():
-    """Return a list of all words in the Quran.
+def get_words(sura_number=None):
+    """Return the words of the Quran, or of one sura, in Mushaf order.
 
-    TODO:
-        Add support for suras as well.
+    Args:
+        sura_number (int): The sura number, from 1 to 114. Omit it to get
+            the words of the whole Quran.
+
+    Returns:
+        [str]: The words, repeated words included.
+
+    Example:
+    ```python
+    >>> q.get_words(1)[:4]
+    ['بسم', 'الله', 'الرحمن', 'الرحيم']
+    >>> len(q.get_words(1))
+    29
+
+    ```
     """
-    # words
-    words_list = list()
-    for i in range(1, 114+1):
-        sura  = quran.get_sura(i)
-        for aya in sura:
-            wordsList = aya.split(' ')
-            for word in wordsList:
-                words_list.append(word)
+    if sura_number is None:
+        sura_numbers = range(1, arabic.swar_num + 1)
+    else:
+        sura_numbers = (sura_number,)
 
-    return words_list
+    return [word
+            for number in sura_numbers
+            for aya in quran.get_sura(number)
+            for word in aya.split(' ')]
 
 
 def frequency_quran_level():
