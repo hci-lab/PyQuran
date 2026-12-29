@@ -1168,22 +1168,26 @@ def frequency_sura_level(suraNumber):
     return frequency_ayat_list
 
 
-def get_unique_words():
-    """Return a set of all unique words in the Quran.
+def get_unique_words(sura_number=None):
+    """Return the distinct words of the Quran, or of one sura.
 
-    TODO:
-        Add support for suras as well.
+    Args:
+        sura_number (int): The sura number, from 1 to 114. Omit it to get
+            the words of the whole Quran.
+
+    Returns:
+        {str}: The set of distinct words.
+
+    Example:
+    ```python
+    >>> len(q.get_unique_words(1))
+    26
+    >>> 'عليهم' in q.get_unique_words(1)
+    True
+
+    ```
     """
-    # Unique words
-    words_set = set()
-    for i in range(1, 114+1):
-        sura  = quran.get_sura(i)
-        for aya in sura:
-            wordsList = aya.split(' ')
-            for word in wordsList:
-                words_set.add(word)
-
-    return words_set
+    return set(get_words(sura_number))
 
 
 def get_words(sura_number=None):

@@ -102,6 +102,21 @@ class Testing_pyquran(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     pyquran.get_words(sura_number)
 
+    def test_get_unique_words_of_one_sura(self):
+        unique_words = pyquran.get_unique_words(1)
+        self.assertEqual(len(unique_words), 26)
+        self.assertEqual(unique_words,
+                         set(pyquran.generate_frequency_dictionary(1)))
+
+    def test_get_unique_words_of_the_whole_quran(self):
+        self.assertEqual(len(pyquran.get_unique_words()), 14814)
+
+    def test_get_unique_words_rejects_invalid_sura_numbers(self):
+        for sura_number in (0, 115, '1'):
+            with self.subTest(sura_number=sura_number):
+                with self.assertRaises(ValueError):
+                    pyquran.get_unique_words(sura_number)
+
     def test_sort_dictionary_by_similarity(self):
 
         freq = pyquran.generate_frequency_dictionary(suraNumber=113)
