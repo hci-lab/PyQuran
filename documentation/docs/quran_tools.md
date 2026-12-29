@@ -99,17 +99,17 @@ get_sura_number(sura_name)
 
 __Args__
 
-sura_name (str): A string representing the sura name.
+sura_name (str): The sura name, spelled exactly as get_sura_name()
+returns it.
 
 __Returns__
 
  
-- __int__: The number of the sura named sura_name.
+- __int__: The sura's position in the Mushaf, from 1 to 114.
 
-__Note__
+__Raises__
 
-The index of the returned list starts at zero, so sura number x is
-at index (x-1) in the list.
+- __ValueError__: If no sura has that name.
 
 
 __Example__
