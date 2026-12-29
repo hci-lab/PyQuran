@@ -1,5 +1,6 @@
 """This module contains functions for retrieving text from the Quran.
 """
+import unicodedata
 from importlib.resources import files
 from xml.etree import ElementTree
 
@@ -13,6 +14,37 @@ corpus_path = files('pyquran') / 'QuranCorpus' / 'quran-uthmani.xml'
 # Parse the XML.
 with corpus_path.open('rb') as corpus_file:
     quran_tree = ElementTree.parse(corpus_file)
+
+# Letters that are commonly typed in place of one another in sura names.
+_SPELLING_VARIANTS = str.maketrans({
+    'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا',
+    'ؤ': 'و', 'ئ': 'ي', 'ى': 'ي', 'ة': 'ه',
+})
+
+
+def _sura_name_key(name):
+    """Reduce a sura name to a key that its common spellings share."""
+    # Drop diacritics, Quranic marks, tatweel and extra spaces.
+    name = ''.join(c for c in name
+                   if not unicodedata.category(c).startswith('M')
+                   and c != '\u0640')
+    return ' '.join(name.split()).translate(_SPELLING_VARIANTS)
+
+
+def _build_sura_lookup():
+    """Map the key of each sura name, with and without ال, to its number."""
+    lookup = {}
+    for number, sura in enumerate(quran_tree.findall('sura'), 1):
+        key = _sura_name_key(sura.attrib['name'])
+        lookup[key] = number
+        # The article is optional (فاتحة finds الفاتحة). The space check is
+        # for آل عمران, the only such name: آل is a word, not the article.
+        if key.startswith('ال') and not key.startswith('ال '):
+            lookup[key[2:]] = number
+    return lookup
+
+
+_sura_numbers_by_key = _build_sura_lookup()
 
 
 def _validate_sura_number(sura_number):
@@ -109,9 +141,12 @@ def retrieve_qruan_as_one_string():
 def get_sura_number(sura_name):
     """Return the number of the sura with the given name.
 
+    The name may be spelled as get_sura_name() returns it or with common
+    variants: with or without diacritics, any hamza form (أ إ آ ؤ ئ),
+    ة or ه, ى or ي, and with or without the article ال.
+
     Args:
-        sura_name (str): The sura name, spelled exactly as get_sura_name()
-            returns it.
+        sura_name (str): The sura name.
 
     Returns:
         int: The sura's position in the Mushaf, from 1 to 114.
@@ -123,11 +158,14 @@ def get_sura_number(sura_name):
     ```python
     >>> q.quran.get_sura_number('الملك')
     67
+    >>> q.quran.get_sura_number('الفاتحه')
+    1
 
     ```
     """
-    for number, sura in enumerate(quran_tree.findall('sura'), 1):
-        if sura.attrib['name'] == sura_name:
+    if isinstance(sura_name, str):
+        number = _sura_numbers_by_key.get(_sura_name_key(sura_name))
+        if number is not None:
             return number
     raise ValueError(f'Unknown sura name: {sura_name!r}. Use the name as '
                      'get_sura_name() returns it.')

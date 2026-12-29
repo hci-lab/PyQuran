@@ -76,7 +76,7 @@ class Testing_quran(unittest.TestCase):
                 self.assertEqual(get_sura_number(name), number)
 
     def test_get_sura_number_rejects_unknown_names(self):
-        for name in ('الفاتحه', 'Al-Fatiha', ''):
+        for name in ('براءة', 'Al-Fatiha', ''):
             with self.subTest(name=name):
                 with self.assertRaises(ValueError):
                     get_sura_number(name)
