@@ -1,6 +1,10 @@
 """The unittest module for pyquran.py.
 """
+import os
+import tempfile
 import unittest
+from xml.etree import ElementTree
+
 import numpy as np
 
 
@@ -116,6 +120,20 @@ class Testing_pyquran(unittest.TestCase):
             with self.subTest(sura_number=sura_number):
                 with self.assertRaises(ValueError):
                     pyquran.get_unique_words(sura_number)
+
+    def test_quran_words_frequences_data_lists_sura_unique_words(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 'frequencies.xml')
+            pyquran.quran_words_frequences_data(path)
+            suras = ElementTree.parse(path).getroot().findall('sura')
+
+        self.assertEqual(len(suras), 114)
+        for sura_number, sura in enumerate(suras, 1):
+            with self.subTest(sura=sura_number):
+                actual = sura.get('sura_unique_words')
+                self.assertIsNotNone(actual)
+                expected = sorted(pyquran.get_unique_words(sura_number))
+                self.assertEqual(actual.split(','), expected)
 
     def test_sort_dictionary_by_similarity(self):
 
